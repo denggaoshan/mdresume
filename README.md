@@ -9,6 +9,7 @@
 - **零运行时依赖**：只需 Python ≥ 3.9，默认调用本机 Chrome / Chromium / Edge（自动探测 Linux / macOS / Windows）把 HTML 打印成 PDF。
 - **可选 WeasyPrint 后端**：机器上没有浏览器时，`pip install "mdresume[weasy]"` 即可纯 Python 出 PDF。
 - **一条命令**：`mdresume resume.md` → 同目录生成 `resume.pdf`。
+- **4 种内置风格**：`default`（经典蓝）、`mono`（黑白朴素）、`serif`（学术衬线）、`compact`（紧凑单页），`--theme` 一键切换。
 - **单一源文件**：日常只改 `resume.md`，排版由主题 CSS 负责；`--css` 可追加自定义样式覆盖。
 
 ## 示例
@@ -18,9 +19,10 @@
 | 文件 | 说明 |
 | --- | --- |
 | [`examples/resume.md`](examples/resume.md) | 示例源文件 |
-| [`examples/resume.pdf`](examples/resume.pdf) | 生成的 PDF 成品 |
+| [`examples/resume.pdf`](examples/resume.pdf) | 生成的 PDF 成品（`default` 风格） |
 | [`examples/resume.html`](examples/resume.html) | 生成的 HTML（与 PDF 对应） |
 | [`examples/custom.css`](examples/custom.css) | `--css` 自定义主题示例 |
+| [`examples/themes/`](examples/themes/) | `mono` / `serif` / `compact` 风格预览 PDF |
 
 重新生成示例：
 
@@ -63,7 +65,8 @@ mdresume init my-resume.md               # 生成一份可编辑的示例模板
 mdresume my-resume.md                    # 同目录生成 my-resume.pdf
 mdresume my-resume.md -o 岗位-姓名.pdf    # 指定输出文件
 mdresume my-resume.md -o out/ --html     # 输出到目录，并保留 out/my-resume.html
-mdresume my-resume.md --css my-theme.css # 追加自定义 CSS 覆盖默认主题
+mdresume my-resume.md --theme mono        # 使用黑白朴素风格
+mdresume my-resume.md --css my-theme.css  # 追加自定义 CSS 覆盖主题样式
 mdresume my-resume.md --backend weasyprint   # 强制用 WeasyPrint
 mdresume my-resume.md --browser /path/to/chrome
 mdresume --version
@@ -78,16 +81,32 @@ mdresume --version
 | `input` | 输入 Markdown 文件（`.md` / `.markdown`，UTF-8） |
 | `-o, --output PDF` | 输出 PDF 路径或目录；默认与输入同目录同名 |
 | `--html [PATH]` | 同时保留 HTML；不写 PATH 则与 PDF 同目录同名 |
-| `--css FILE` | 追加自定义 CSS 文件（在默认主题之后，可覆盖样式变量） |
+| `--css FILE` | 追加自定义 CSS 文件（在主题之后，可覆盖样式变量） |
+| `--theme {default,mono,serif,compact}` | 内置风格，默认 `default`：经典蓝 |
 | `--backend {auto,chrome,weasyprint}` | 渲染后端，默认 `auto`：优先本机浏览器，其次 WeasyPrint |
 | `--browser PATH` | 指定 Chrome / Chromium / Edge 可执行文件；也可用环境变量 `MDRESUME_BROWSER` / `CHROME` / `CHROME_PATH` |
 | `-V, --version` | 显示版本 |
 
 `mdresume init [PATH] [-f]`：生成示例模板（默认 `./resume.md`），目标已存在时需加 `--force`。
 
+### 内置风格
+
+用 `--theme` 选择，同一份 `resume.md` 可直接输出不同风格：
+
+| 主题 | 说明 | 预览 |
+| --- | --- | --- |
+| `default` | 经典蓝：蓝色标题、浅灰分隔线，适合大多数岗位 | [`examples/resume.pdf`](examples/resume.pdf) |
+| `mono` | 黑白朴素：纯黑白灰、无彩色强调，打印 / 投递最稳妥 | [`examples/themes/mono.pdf`](examples/themes/mono.pdf) |
+| `serif` | 学术衬线：宋体 / Georgia、暖墨色，适合学术与研究岗位 | [`examples/themes/serif.pdf`](examples/themes/serif.pdf) |
+| `compact` | 紧凑单页：字号与间距更小、墨绿点缀，适合内容较多的简历 | [`examples/themes/compact.pdf`](examples/themes/compact.pdf) |
+
+```bash
+mdresume resume.md --theme mono -o resume.pdf
+```
+
 ### 自定义样式
 
-`--css` 的内容会追加在默认主题之后，只覆盖几个变量就能换配色和字号（可直接使用 [`examples/custom.css`](examples/custom.css)）：
+`--css` 的内容会追加在主题之后（因此优先级高于 `--theme`），只覆盖几个变量就能换配色和字号（可直接使用 [`examples/custom.css`](examples/custom.css)）：
 
 ```css
 :root {
@@ -102,11 +121,11 @@ mdresume --version
 ```python
 from mdresume import MdResumeError, export_pdf, generate, render_html
 
-# 一步到位：markdown 文件 -> pdf（可选保留 html、追加 css、指定浏览器）
-pdf_path = generate("resume.md", "out/岗位-姓名.pdf", html_path="out/resume.html")
+# 一步到位：markdown 文件 -> pdf（可选保留 html、追加 css、选择主题、指定浏览器）
+pdf_path = generate("resume.md", "out/岗位-姓名.pdf", html_path="out/resume.html", theme="mono")
 
 # 只想要 HTML 字符串
-html = render_html(open("resume.md", encoding="utf-8").read(), extra_css=":root { --accent: #8a1f2d; }")
+html = render_html(open("resume.md", encoding="utf-8").read(), theme="serif", extra_css=":root { --accent: #8a1f2d; }")
 
 # 已有 HTML 字符串 -> PDF
 export_pdf(html, "out/cv.pdf", backend="auto", base_url=".")
@@ -114,12 +133,13 @@ export_pdf(html, "out/cv.pdf", backend="auto", base_url=".")
 
 | API | 说明 |
 | --- | --- |
-| `generate(input_md, output_pdf=None, *, html_path=None, css=None, backend="auto", browser=None) -> Path` | 高层入口：读取 `.md` 并生成 PDF，返回 PDF 路径；`html_path=""` 表示与 PDF 同目录同名保留 HTML |
-| `render_html(markdown_text, extra_css="") -> str` | Markdown 文本 → 完整 HTML 文档 |
+| `generate(input_md, output_pdf=None, *, html_path=None, css=None, theme="default", backend="auto", browser=None) -> Path` | 高层入口：读取 `.md` 并生成 PDF，返回 PDF 路径；`html_path=""` 表示与 PDF 同目录同名保留 HTML |
+| `render_html(markdown_text, extra_css="", theme="default") -> str` | Markdown 文本 → 完整 HTML 文档 |
 | `export_pdf(html_text, pdf_path, *, base_url=None, backend="auto", browser=None) -> Path` | HTML 文本 → PDF |
 | `find_browser(explicit=None) -> str \| None` | 查找本机可用浏览器 |
 | `STARTER_MD` | `init` 使用的示例模板文本 |
-| `MdResumeError` | 可预期的用户侧错误（文件不存在、找不到渲染引擎等） |
+| `THEMES` | 内置主题名元组：`("default", "mono", "serif", "compact")` |
+| `MdResumeError` | 可预期的用户侧错误（文件不存在、找不到渲染引擎、未知主题等） |
 
 ## 写法约定
 
@@ -127,7 +147,7 @@ export_pdf(html, "out/cv.pdf", backend="auto", base_url=".")
 - `## 标题` 是模块名。
 - `### 公司｜职位｜时间`：用全角 `｜` 分隔，最后一段为日期（`2023.07 – 至今`、`2017.09 – 2021.06`、`2023` 等）时自动右对齐，例如 `### 某公司｜后端工程师｜2021.07 – 2023.06`。
 - 支持段落、无序 / 有序列表、`**加粗**`、`[文字](https://链接)`、`` `行内代码` ``、`---` 分隔线；HTML 会被转义。
-- 想压缩到一页：优先删减 bullet / 精简措辞，再调小 `--fs`（默认 `10pt`）或略减页边距。当前示例在默认样式下正好一页。
+- 想压缩到一页：优先删减 bullet / 精简措辞，再试试 `--theme compact`、调小 `--fs`（默认 `10pt`）或略减页边距。当前示例在 4 种风格下都正好一页。
 
 ### 内容建议
 
@@ -147,16 +167,17 @@ export_pdf(html, "out/cv.pdf", backend="auto", base_url=".")
 │   └── related-projects.md   # 相关开源项目对比
 ├── examples/
 │   ├── resume.md         # 示例简历源文件
-│   ├── resume.pdf        # 生成的 PDF 成品
+│   ├── resume.pdf        # 生成的 PDF 成品（default）
 │   ├── resume.html       # 生成的 HTML
-│   └── custom.css        # 自定义主题示例
+│   ├── custom.css        # 自定义主题示例
+│   └── themes/           # mono / serif / compact 风格预览 PDF
 ├── src/mdresume/
 │   ├── __init__.py       # 公开 API
 │   ├── __main__.py       # python -m mdresume
 │   ├── cli.py            # 命令行
 │   ├── api.py            # generate()
 │   ├── render.py         # Markdown 子集 → HTML
-│   ├── theme.py          # 默认主题 CSS 与 HTML 骨架
+│   ├── theme.py          # 默认主题、内置风格 CSS 与 HTML 骨架
 │   ├── pdf.py            # Chrome / WeasyPrint 后端与浏览器探测
 │   ├── template.py       # init 用的示例模板
 │   └── errors.py
@@ -169,7 +190,7 @@ export_pdf(html, "out/cv.pdf", backend="auto", base_url=".")
 ## 开发与测试
 
 ```bash
-python3 -m unittest discover -s tests -v   # 22 个用例；无渲染引擎时自动跳过 PDF 用例
+python3 -m unittest discover -s tests -v   # 30 个用例；无渲染引擎时自动跳过 PDF 用例
 python3 -m pip install build twine
 python3 -m build                           # 可选：构建 wheel / sdist 到 dist/
 ```

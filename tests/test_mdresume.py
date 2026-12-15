@@ -95,6 +95,40 @@ class RenderTests(unittest.TestCase):
         self.assertIn("<h3>公司｜职位｜不是日期</h3>", html)
 
 
+class ThemeTests(unittest.TestCase):
+    def test_builtin_themes_available(self):
+        self.assertEqual(mdresume.THEMES, ("default", "mono", "serif", "compact"))
+
+    def test_default_has_no_theme_override(self):
+        html = render_html(SAMPLE)
+        self.assertNotIn("主题：", html)
+        self.assertIn("--accent: #1f4e79", html)
+
+    def test_mono_is_black_and_white(self):
+        html = render_html(SAMPLE, theme="mono")
+        self.assertIn("主题：mono", html)
+        self.assertIn("--accent: #111111", html)
+        self.assertIn("border-left: 0", html)
+        self.assertLess(html.index("--accent: #1f4e79"), html.index("--accent: #111111"))
+
+    def test_serif_and_compact_themes(self):
+        serif = render_html(SAMPLE, theme="serif")
+        self.assertIn("主题：serif", serif)
+        self.assertIn("Georgia", serif)
+        compact = render_html(SAMPLE, theme="compact")
+        self.assertIn("主题：compact", compact)
+        self.assertIn("--fs: 9.2pt", compact)
+
+    def test_extra_css_is_appended_after_theme(self):
+        html = render_html(SAMPLE, theme="mono", extra_css=":root { --accent: #b00020; }")
+        self.assertLess(html.index("主题：mono"), html.index("自定义样式"))
+        self.assertLess(html.index("--accent: #111111"), html.index("--accent: #b00020"))
+
+    def test_invalid_theme_raises(self):
+        with self.assertRaises(MdResumeError):
+            render_html(SAMPLE, theme="nope")
+
+
 class OutputPathTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -156,6 +190,9 @@ class CliTests(unittest.TestCase):
     def test_no_args_prints_help_and_returns_2(self):
         self.assertEqual(main([]), 2)
 
+    def test_theme_flag_accepted_by_cli(self):
+        self.assertEqual(main(["不存在.md", "--theme", "mono"]), 1)
+
 
 @unittest.skipUnless(engine_available(), "没有可用的 PDF 渲染引擎（Chrome/Chromium/Edge 或 WeasyPrint）")
 class GenerateTests(unittest.TestCase):
@@ -199,6 +236,12 @@ class GenerateTests(unittest.TestCase):
         with self.assertRaises(MdResumeError):
             generate(self.src, css=self.dir / "nope.css")
 
+    def test_generate_with_theme(self):
+        html_path = self.dir / "mono.html"
+        pdf = generate(self.src, self.dir / "mono.pdf", html_path=html_path, theme="mono")
+        self.assert_valid_pdf(pdf)
+        self.assertIn("主题：mono", html_path.read_text(encoding="utf-8"))
+
     def test_python_m_resume_module(self):
         env = dict(os.environ, PYTHONPATH=str(ROOT / "src"))
         proc = subprocess.run(
@@ -216,6 +259,7 @@ class GenerateTests(unittest.TestCase):
     def test_package_metadata(self):
         self.assertEqual(mdresume.__version__, "0.1.0")
         self.assertIn("generate", mdresume.__all__)
+        self.assertIn("THEMES", mdresume.__all__)
 
 
 if __name__ == "__main__":

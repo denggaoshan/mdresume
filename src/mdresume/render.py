@@ -11,7 +11,8 @@ from __future__ import annotations
 import html
 import re
 
-from .theme import DEFAULT_CSS, HTML_TEMPLATE
+from .errors import MdResumeError
+from .theme import DEFAULT_CSS, HTML_TEMPLATE, THEME_CSS, THEMES
 
 DATE_RE = re.compile(r"^(?:\d{4}(?:\.\d{1,2})?)(?:\s*[–—~-]\s*(?:\d{4}(?:\.\d{1,2})?|至今|现在|今|present|now))?$", re.I)
 
@@ -149,13 +150,21 @@ def parse(md: str) -> tuple[str, str]:
     return title, "\n".join(out)
 
 
-def render_html(markdown_text: str, extra_css: str = "") -> str:
+def render_html(markdown_text: str, extra_css: str = "", theme: str = "default") -> str:
     """把 Markdown 简历文本渲染为完整的 HTML 文档。
 
-    extra_css 会追加在默认主题之后，可用于覆盖颜色、字号、页边距等样式。
+    theme 选择内置风格（default / mono / serif / compact）；
+    extra_css 会追加在主题之后，可用于覆盖颜色、字号、页边距等样式。
     """
+    if theme not in THEME_CSS:
+        raise MdResumeError(f"不支持的主题：{theme}（可选 {' / '.join(THEMES)}）")
     title, body = parse(markdown_text)
-    css = DEFAULT_CSS if not extra_css.strip() else DEFAULT_CSS + "\n\n/* ---- 自定义样式 ---- */\n" + extra_css.strip()
+    parts = [DEFAULT_CSS]
+    if THEME_CSS[theme]:
+        parts.append(f"/* ---- 主题：{theme} ---- */\n{THEME_CSS[theme]}")
+    if extra_css.strip():
+        parts.append("/* ---- 自定义样式 ---- */\n" + extra_css.strip())
+    css = "\n\n".join(parts)
     return (
         HTML_TEMPLATE.replace("{{title}}", html.escape(title))
         .replace("{{css}}", css)

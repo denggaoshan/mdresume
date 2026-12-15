@@ -10,11 +10,13 @@ from . import __version__
 from .api import generate
 from .errors import MdResumeError
 from .template import STARTER_MD
+from .theme import THEMES
 
 EPILOG = """示例：
   mdresume resume.md                     在同目录生成 resume.pdf
   mdresume resume.md -o out/cv.pdf       指定输出文件
   mdresume resume.md -o out/ --html      输出到目录，并保留 out/cv.html
+  mdresume resume.md --theme mono        使用黑白朴素风格
   mdresume resume.md --css my.css        追加自定义样式
   mdresume init my-resume.md             生成一份可编辑的模板
 """
@@ -31,6 +33,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("-o", "--output", metavar="PDF", help="输出 PDF 路径或目录；默认与输入同目录同名")
     p.add_argument("--html", nargs="?", const="", metavar="PATH", help="同时保留 HTML；不写 PATH 则与 PDF 同目录同名")
     p.add_argument("--css", metavar="FILE", help="追加自定义 CSS 文件（覆盖默认主题）")
+    p.add_argument(
+        "--theme",
+        choices=THEMES,
+        default="default",
+        help="内置风格（默认 default：经典蓝；mono：黑白朴素；serif：学术衬线；compact：紧凑单页）",
+    )
     p.add_argument(
         "--backend",
         choices=("auto", "chrome", "weasyprint"),
@@ -86,6 +94,7 @@ def main(argv: list[str] | None = None) -> int:
             args.output,
             html_path=args.html,
             css=args.css,
+            theme=args.theme,
             backend=args.backend,
             browser=args.browser,
         )
