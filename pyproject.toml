@@ -24,6 +24,11 @@ classifiers = [
 ]
 dependencies = []
 
+[project.urls]
+Homepage = "https://github.com/denggaoshan/mdresume"
+Repository = "https://github.com/denggaoshan/mdresume"
+Issues = "https://github.com/denggaoshan/mdresume/issues"
+
 [project.optional-dependencies]
 weasy = ["weasyprint>=60"]
 

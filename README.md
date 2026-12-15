@@ -2,6 +2,7 @@
 
 把 Markdown 简历一键渲染成 A4 PDF 的命令行工具与 Python 库。
 
+[![CI](https://github.com/denggaoshan/mdresume/actions/workflows/ci.yml/badge.svg)](https://github.com/denggaoshan/mdresume/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.9%2B-3776ab?logo=python&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green.svg)
 
@@ -35,6 +36,9 @@ pip install .
 
 # 或可编辑安装：改代码即时生效
 pip install -e .
+
+# 直接从 GitHub 安装
+pip install git+https://github.com/denggaoshan/mdresume.git
 ```
 
 发布到 PyPI 后可直接 `pip install mdresume`（发布步骤见[发布](#发布到-pypi可选)）。
