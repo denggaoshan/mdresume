@@ -1,0 +1,10 @@
+/* 自定义主题示例：mdresume examples/resume.md --css examples/custom.css */
+:root {
+  --accent: #8a1f2d;   /* 主题色 */
+  --fs: 9.6pt;         /* 正文字号；内容多时调小可压回一页 */
+}
+
+@page {
+  size: A4;
+  margin: 12mm 14mm;
+}

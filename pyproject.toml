@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mdresume"
+dynamic = ["version"]
+description = "把 Markdown 简历一键渲染成 A4 PDF / HTML 的命令行工具与 Python 库"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "mdresume contributors" }]
+keywords = ["resume", "cv", "markdown", "pdf", "resume-builder", "cli"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Office/Business",
+    "Topic :: Text Processing :: Markup :: Markdown",
+]
+dependencies = []
+
+[project.optional-dependencies]
+weasy = ["weasyprint>=60"]
+
+[project.scripts]
+mdresume = "mdresume.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "mdresume.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]

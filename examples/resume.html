@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>张三</title>
+<style>
+@page { size: A4; margin: 13mm 15mm; }
+:root {
+  --accent: #1f4e79;
+  --ink: #1b1f24;
+  --muted: #5b6673;
+  --line: #d7dde5;
+  --fs: 10pt;
+}
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body {
+  margin: 0;
+  background: #eef1f5;
+  color: var(--ink);
+  font-family: "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", -apple-system, "Segoe UI", Arial, sans-serif;
+  font-size: var(--fs);
+  line-height: 1.55;
+  text-rendering: optimizeLegibility;
+}
+.page {
+  width: 210mm;
+  min-height: 297mm;
+  margin: 28px auto;
+  padding: 13mm 15mm;
+  background: #fff;
+  box-shadow: 0 6px 24px rgba(20, 35, 55, .14);
+}
+header {
+  text-align: center;
+  padding-bottom: 8px;
+  border-bottom: 1.6px solid var(--accent);
+}
+h1 {
+  margin: 0 0 2px;
+  font-size: 22pt;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-indent: .14em;
+  line-height: 1.25;
+}
+header p { margin: 0; }
+header p:first-of-type {
+  margin-top: 2px;
+  font-size: 11pt;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: .06em;
+}
+header p:last-of-type {
+  margin-top: 4px;
+  font-size: 9.2pt;
+  color: var(--muted);
+}
+a { color: inherit; text-decoration: none; border-bottom: 1px dotted #8a99aa; }
+header a { color: var(--accent); border-bottom-color: currentColor; }
+h2 {
+  margin: 11px 0 4px;
+  padding: 0 0 3px 8px;
+  border-left: 4px solid var(--accent);
+  border-bottom: 1px solid var(--line);
+  font-size: 12pt;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: .08em;
+  color: var(--accent);
+}
+h3 { margin: 7px 0 2px; font-size: 1.02em; font-weight: 700; color: var(--ink); }
+h3.entry { display: table; width: 100%; }
+h3.entry .entry-main { display: table-cell; vertical-align: baseline; }
+h3.entry .sep { color: #9aa7b5; font-weight: 400; padding: 0 5px; }
+h3.entry .entry-date {
+  display: table-cell;
+  vertical-align: baseline;
+  text-align: right;
+  padding-left: 14px;
+  white-space: nowrap;
+  font-size: .9em;
+  font-weight: 500;
+  color: var(--muted);
+}
+p { margin: 2px 0; }
+strong { font-weight: 700; color: #0f1419; }
+ul, ol { margin: 2px 0 4px; padding-left: 1.35em; }
+li { margin: 2px 0; padding-left: 1px; }
+li::marker { color: var(--accent); }
+ul { list-style: disc; }
+code {
+  font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  font-size: .92em;
+  background: #f1f4f8;
+  padding: 0 3px;
+  border-radius: 2px;
+}
+hr { border: 0; border-top: 1px solid var(--line); margin: 8px 0; }
+h2 + h3, h2 + p, h2 + ul { margin-top: 4px; }
+h3 + ul, h3 + ol { margin-top: 2px; }
+li:last-child { margin-bottom: 4px; }
+@media print {
+  body { background: #fff; }
+  .page { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
+  li, h3 { break-inside: avoid; }
+}
+@media screen and (max-width: 820px) {
+  .page { width: 100%; min-height: 0; margin: 0; padding: 24px 20px; box-shadow: none; }
+  h3.entry, h3.entry .entry-main, h3.entry .entry-date { display: block; text-align: left; padding-left: 0; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+<header><h1>张三</h1><p><strong>后端开发工程师 · 3 年经验</strong></p><p>上海 · 138-0000-0000 · zhangsan@example.com · <a href="https://github.com/zhangsan">github.com/zhangsan</a> · <a href="https://zhangsan.dev">zhangsan.dev</a></p></header>
+<h2>个人简介</h2>
+<p>3 年后端开发经验，主力 Go，负责百万日活订单系统与高并发营销服务；熟悉 MySQL、Redis、Kafka、Kubernetes，有从 0 到 1 搭建监控告警体系和推动服务容器化的经验。</p>
+<h2>专业技能</h2>
+<ul>
+<li><strong>语言</strong>：Go（主力）、Python、SQL、TypeScript（了解）</li>
+<li><strong>后端</strong>：Gin、gRPC、微服务、分布式事务（最终一致性）</li>
+<li><strong>存储</strong>：MySQL（索引优化、分库分表）、Redis、Kafka、Elasticsearch</li>
+<li><strong>运维</strong>：Docker、Kubernetes、Linux、Prometheus + Grafana、GitLab CI</li>
+</ul>
+<h2>工作经历</h2>
+<h3 class="entry"><span class="entry-main">某科技有限公司<span class="sep">｜</span>高级后端开发工程师</span><span class="entry-date">2023.07 – 至今</span></h3>
+<p>负责订单与履约域核心服务，团队 6 人。</p>
+<ul>
+<li>重构订单查询服务：Redis 多级缓存 + 字段裁剪，P99 延迟从 820ms 降至 180ms，数据库 QPS 下降 45%。</li>
+<li>落地 Kafka 异步履约链路，解耦下单非核心步骤，峰值吞吐提升 2.3 倍，故障恢复从小时级缩短到分钟级。</li>
+<li>搭建核心接口 Prometheus 监控告警（可用性 / 延迟 / 错误率），线上问题定位时间从 40 分钟降至 10 分钟。</li>
+<li>推动容器化与 CI 流水线改造，发布耗时 25 分钟→6 分钟；负责代码评审与新人带教，线上事故同比降 50%。</li>
+</ul>
+<h3 class="entry"><span class="entry-main">某互联网公司<span class="sep">｜</span>后端开发工程师</span><span class="entry-date">2021.07 – 2023.06</span></h3>
+<p>负责营销活动与用户增长相关服务。</p>
+<ul>
+<li>参与秒杀系统开发，Redis Lua 扣减库存 + 消息队列削峰，支撑单场活动 12 万 QPS，零超卖。</li>
+<li>独立完成优惠券发放与核销服务，设计幂等与对账机制，日均处理 300 万张券，资金差错率为 0。</li>
+<li>压测定位慢 SQL 与锁竞争，核心接口平均响应时间优化 38%；推进活动配置化，上线周期从 5 天缩短至 1 天。</li>
+</ul>
+<h2>项目经历</h2>
+<h3 class="entry"><span class="entry-main">开源项目：go-ratelimit 分布式限流组件<span class="sep">｜</span>作者</span><span class="entry-date">2024.03 – 至今</span></h3>
+<ul>
+<li>基于 Redis 滑动窗口实现分布式限流库，提供 Gin 中间件与规则热更新；单机额外开销低于 0.3ms，公司 3 个核心服务在用，GitHub 300+ Star。</li>
+</ul>
+<h3 class="entry"><span class="entry-main">个人项目：技术笔记站<span class="sep">｜</span>独立开发</span><span class="entry-date">2023</span></h3>
+<ul>
+<li>使用 Go + SQLite + 原生前端实现轻量博客，支持 Markdown 写作、全文检索与 RSS 输出；GitHub Actions 自动构建镜像并发布，月访问约 5,000 次。</li>
+</ul>
+<h2>教育经历</h2>
+<h3 class="entry"><span class="entry-main">某大学<span class="sep">｜</span>计算机科学与技术 · 本科</span><span class="entry-date">2017.09 – 2021.06</span></h3>
+<ul>
+<li>主修：数据结构与算法、操作系统、计算机网络、数据库系统、分布式系统；CET-6，奖学金 2 次。</li>
+</ul>
+</main>
+</body>
+</html>
