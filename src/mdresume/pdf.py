@@ -40,7 +40,7 @@ BROWSER_CANDIDATES = (
 NO_ENGINE_MSG = (
     "未找到可用的 PDF 渲染引擎。任选其一：\n"
     "  1. 安装 Google Chrome / Chromium / Microsoft Edge（会自动识别），或用 --browser 指定路径；\n"
-    '  2. 安装 WeasyPrint：pip install "mdresume[weasy]"'
+    '  2. 安装 WeasyPrint：pip install "mdresume-pdf[weasy]"'
 )
 
 
@@ -152,7 +152,7 @@ def _export_with_weasyprint(html_text: str, pdf_path: Path, base_url: str | None
         from weasyprint import HTML
     except Exception as exc:  # ImportError，或缺少 pango 等系统库
         raise MdResumeError(
-            '未安装 WeasyPrint 或缺少其系统依赖，请执行 pip install "mdresume[weasy]"，'
+            '未安装 WeasyPrint 或缺少其系统依赖，请执行 pip install "mdresume-pdf[weasy]"，'
             "系统依赖见 https://doc.courtbouillon.org/weasyprint/stable/first_steps.html"
         ) from exc
 

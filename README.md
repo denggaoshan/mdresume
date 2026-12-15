@@ -7,7 +7,7 @@
 ![License](https://img.shields.io/badge/License-MIT-green.svg)
 
 - **零运行时依赖**：只需 Python ≥ 3.9，默认调用本机 Chrome / Chromium / Edge（自动探测 Linux / macOS / Windows）把 HTML 打印成 PDF。
-- **可选 WeasyPrint 后端**：机器上没有浏览器时，`pip install "mdresume[weasy]"` 即可纯 Python 出 PDF。
+- **可选 WeasyPrint 后端**：机器上没有浏览器时，`pip install "mdresume-pdf[weasy]"` 即可纯 Python 出 PDF。
 - **一条命令**：`mdresume resume.md` → 同目录生成 `resume.pdf`。
 - **4 种内置风格**：`default`（经典蓝）、`mono`（黑白朴素）、`serif`（学术衬线）、`compact`（紧凑单页），`--theme` 一键切换。
 - **单一源文件**：日常只改 `resume.md`，排版由主题 CSS 负责；`--css` 可追加自定义样式覆盖。
@@ -43,7 +43,7 @@ pip install -e .
 pip install git+https://github.com/denggaoshan/mdresume.git
 ```
 
-发布到 PyPI 后可直接 `pip install mdresume`（发布步骤见[发布](#发布到-pypi可选)）。
+发布到 PyPI 后可直接 `pip install mdresume-pdf`（PyPI 发行包名是 `mdresume-pdf`，安装后的命令仍是 `mdresume`；发布步骤见[发布](#发布到-pypi可选)）。
 
 可选：使用 WeasyPrint 后端（拉取 `weasyprint>=60`，Linux 上还需要 pango 等系统库，见 [WeasyPrint 文档](https://doc.courtbouillon.org/weasyprint/stable/first_steps.html)）：
 

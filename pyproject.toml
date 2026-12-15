@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "mdresume"
+name = "mdresume-pdf"
 dynamic = ["version"]
 description = "把 Markdown 简历一键渲染成 A4 PDF / HTML 的命令行工具与 Python 库"
 readme = "README.md"
