@@ -3,6 +3,7 @@
 把 Markdown 简历一键渲染成 A4 PDF 的命令行工具与 Python 库。
 
 [![CI](https://github.com/denggaoshan/mdresume/actions/workflows/ci.yml/badge.svg)](https://github.com/denggaoshan/mdresume/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/mdresume-pdf.svg)](https://pypi.org/project/mdresume-pdf/)
 ![Python](https://img.shields.io/badge/Python-3.9%2B-3776ab?logo=python&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green.svg)
 
@@ -32,24 +33,35 @@ mdresume examples/resume.md -o examples/resume.pdf --html
 
 ## 安装
 
+直接从 PyPI 安装：
+
 ```bash
-# 从仓库安装（建议先建虚拟环境）
-pip install .
-
-# 或可编辑安装：改代码即时生效
-pip install -e .
-
-# 直接从 GitHub 安装
-pip install git+https://github.com/denggaoshan/mdresume.git
+pip install mdresume-pdf
 ```
 
-发布到 PyPI 后可直接 `pip install mdresume-pdf`（PyPI 发行包名是 `mdresume-pdf`，安装后的命令仍是 `mdresume`；发布步骤见[发布](#发布到-pypi可选)）。
+PyPI 发行包名是 `mdresume-pdf`，安装后的命令仍是 `mdresume`（也可用 `python -m mdresume`）。
 
 可选：使用 WeasyPrint 后端（拉取 `weasyprint>=60`，Linux 上还需要 pango 等系统库，见 [WeasyPrint 文档](https://doc.courtbouillon.org/weasyprint/stable/first_steps.html)）：
 
 ```bash
-pip install ".[weasy]"
+pip install "mdresume-pdf[weasy]"
 ```
+
+<details>
+<summary>从源码安装（开发 / 最新未发布代码）</summary>
+
+```bash
+# 从仓库安装（建议先建虚拟环境）
+pip install .
+
+# 可编辑安装：改代码即时生效
+pip install -e .
+
+# 直接安装 GitHub 上的最新代码
+pip install git+https://github.com/denggaoshan/mdresume.git
+```
+
+</details>
 
 ## 快速开始
 
