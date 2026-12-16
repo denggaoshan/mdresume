@@ -178,142 +178,142 @@ if HAS_YAML:
 
 SAMPLE_ME_RAW = {
     "basics": {
-        "name": "林舟",
-        "subtitle": "北京 · 平台工程",
+        "name": "张三",
+        "subtitle": "上海 · 后端开发工程师",
         "contacts": [
             "138-0000-0000",
-            "lin@example.com",
-            {"text": "GitHub", "url": "https://github.com/example"},
+            "zhangsan@example.com",
+            {"text": "GitHub", "url": "https://github.com/zhangsan"},
         ],
     },
     "education": [
-        {"school": "示例大学", "location": "北京", "degree": "计算机科学硕士", "period": "2017–2019"}
+        {"school": "某大学", "location": "上海", "degree": "计算机科学与技术 · 本科", "period": "2017.09 – 2021.06"}
     ],
     "experiences": [
         {
-            "id": "alpha",
-            "company": "甲公司",
-            "unit": "算力平台",
-            "role": "高级工程师",
-            "location": "北京",
-            "period": {"start": "2024-07", "end": "present"},
-            "overview": ["负责算力池规划与调度，服务千卡级 GPU 池。"],
-            "metrics": [{"label": "日任务吞吐", "value": "50 万 → 500 万"}],
+            "id": "acme",
+            "company": "某科技有限公司",
+            "unit": "订单与履约",
+            "role": "高级后端开发工程师",
+            "location": "上海",
+            "period": {"start": "2023-07", "end": "present"},
+            "overview": ["负责订单与履约域核心服务，团队 6 人。"],
         },
         {
-            "id": "beta",
-            "company": "乙公司",
-            "role": "软件工程师",
+            "id": "internet",
+            "company": "某互联网公司",
+            "role": "后端开发工程师",
             "location": "上海",
-            "period": {"start": "2020-02", "end": "2024-06"},
-            "overview": ["参与仿真调度系统建设。"],
+            "period": {"start": "2021-07", "end": "2023-06"},
+            "overview": ["负责营销活动与用户增长相关服务。"],
         },
     ],
     "skills": [
-        {"group": "语言", "items": ["Python", "Go"]},
-        {"group": "平台", "items": ["Kubernetes", "Prometheus"]},
+        {"group": "语言", "items": ["Go", "Python", "SQL"]},
+        {"group": "后端与存储", "items": ["Redis", "Kafka", "MySQL", "gRPC"]},
+        {"group": "可观测性与运维", "items": ["Prometheus", "Grafana", "Kubernetes", "Docker"]},
     ],
-    "honors": ["最佳新人奖"],
+    "honors": ["某大学奖学金 2 次"],
 }
 
 SAMPLE_PROJECTS_RAW = [
     {
-        "id": "alpha-scheduler",
-        "name": "自研调度器",
+        "id": "acme-order-query",
+        "name": "订单查询服务重构",
         "kind": "work",
-        "experience": "alpha",
-        "ownership": "led",
-        "summary": "面向仿真的自研任务调度器。",
+        "experience": "acme",
+        "ownership": "owned",
+        "summary": "订单与履约域核心服务的查询链路重构。",
         "actions": [
-            "以自研调度器替代 K8s 默认调度，接管排队与优先级",
-            {"text": "参与监控告警规则建设", "ownership": "participated"},
+            "使用 Redis 多级缓存与字段裁剪重构订单查询服务",
+            {"text": "参与核心接口 Prometheus 监控告警建设", "ownership": "participated"},
         ],
-        "results": ["排队吞吐提升"],
+        "results": ["P99 延迟从 820ms 降至 180ms，数据库 QPS 下降 45%"],
         "metrics": [],
-        "tech": ["Kubernetes", "GPU"],
-        "themes": ["资源调度", "异构算力"],
+        "tech": ["Go", "Redis", "MySQL"],
+        "themes": ["高并发", "缓存", "查询优化"],
     },
     {
-        "id": "beta-inference",
-        "name": "模型推理子系统",
+        "id": "internet-seckill",
+        "name": "秒杀系统",
         "kind": "work",
-        "experience": "beta",
+        "experience": "internet",
         "ownership": "core",
-        "summary": "共享推理缓存子系统。",
-        "actions": ["使用 Redis 推理缓存，按模型选择 CPU 或 GPU"],
+        "summary": "营销活动中的高并发秒杀系统。",
+        "actions": ["使用 Redis Lua 扣减库存，并通过消息队列削峰"],
         "results": [],
         "metrics": [],
-        "tech": ["Redis", "C++"],
-        "themes": ["模型推理", "缓存"],
+        "tech": ["Redis", "Lua", "消息队列"],
+        "themes": ["高并发", "秒杀", "库存一致性"],
     },
     {
-        "id": "oss-proxy",
-        "name": "llm-proxy",
+        "id": "go-ratelimit",
+        "name": "go-ratelimit 分布式限流组件",
         "kind": "personal",
         "ownership": "owned",
-        "period": {"start": "2025-01", "end": "present"},
-        "summary": "开源 LLM 代理。",
-        "actions": ["实现 OpenAI 兼容代理与流式转发"],
-        "results": ["GitHub 300 stars"],
+        "period": {"start": "2024-03", "end": "present"},
+        "summary": "基于 Redis 滑动窗口的分布式限流组件。",
+        "actions": ["基于 Redis 滑动窗口实现分布式限流库，并提供 Gin 中间件与规则热更新"],
+        "results": ["GitHub 300+ Star"],
         "metrics": [],
-        "tech": ["Python", "FastAPI"],
-        "themes": ["LLM 网关"],
-        "links": [{"label": "GitHub", "url": "https://github.com/example/llm-proxy"}],
+        "tech": ["Go", "Redis", "Gin"],
+        "themes": ["分布式限流", "开源"],
+        "links": [{"label": "GitHub", "url": "https://github.com/zhangsan/go-ratelimit"}],
     },
 ]
 
 SAMPLE_ANALYSIS = {
-    "role_title": "平台工程高级工程师",
+    "role_title": "高级后端开发工程师",
     "company": "示例科技",
-    "summary": "需要大规模 GPU 调度与平台工程经验。",
+    "summary": "需要高并发后端服务、缓存与可观测性经验。",
     "requirements": [
-        {"id": "R1", "text": "大规模 GPU 资源调度经验", "category": "domain", "priority": "must", "evidence": "负责大规模 GPU 资源调度"},
-        {"id": "R2", "text": "Kubernetes 平台建设", "category": "hard_skill", "priority": "must", "evidence": "熟悉 Kubernetes"},
-        {"id": "R3", "text": "可观测性体系", "category": "responsibility", "priority": "preferred", "evidence": "建设监控告警体系"},
-        {"id": "R4", "text": "LLM 网关或推理经验", "category": "domain", "priority": "nice", "evidence": "有 LLM 网关经验优先"},
+        {"id": "R1", "text": "高并发服务与性能优化经验", "category": "domain", "priority": "must", "evidence": "负责高并发订单服务优化"},
+        {"id": "R2", "text": "Redis / Kafka 等存储与中间件", "category": "hard_skill", "priority": "must", "evidence": "熟悉 Redis、Kafka、MySQL"},
+        {"id": "R3", "text": "Prometheus 监控告警体系", "category": "responsibility", "priority": "preferred", "evidence": "建设接口监控告警体系"},
+        {"id": "R4", "text": "分布式限流或开源项目经验", "category": "domain", "priority": "nice", "evidence": "有分布式限流或开源项目经验优先"},
         {"id": "R5", "text": "Rust 开发经验", "category": "hard_skill", "priority": "preferred", "evidence": "熟悉 Rust 者优先"},
     ],
-    "keywords": ["GPU", "Kubernetes", "调度", "可观测性", "LLM"],
+    "keywords": ["高并发", "Redis", "Kafka", "Prometheus", "Rust"],
 }
 
 SAMPLE_MATCH = {
     "matches": [
-        {"requirement_id": "R1", "project_ids": ["alpha-scheduler"], "strength": "strong", "reason": "自研调度器接管排队与优先级"},
-        {"requirement_id": "R2", "project_ids": ["alpha-scheduler"], "strength": "strong", "reason": "基于 Kubernetes 落地"},
-        {"requirement_id": "R3", "project_ids": ["alpha-scheduler"], "strength": "partial", "reason": "卡片中有参与监控告警建设"},
-        {"requirement_id": "R4", "project_ids": ["oss-proxy", "beta-inference"], "strength": "partial", "reason": "有 LLM 代理与推理缓存经验"},
+        {"requirement_id": "R1", "project_ids": ["acme-order-query"], "strength": "strong", "reason": "订单查询服务使用 Redis 缓存与字段裁剪优化性能"},
+        {"requirement_id": "R2", "project_ids": ["acme-order-query"], "strength": "strong", "reason": "项目使用 Redis 多级缓存与字段裁剪"},
+        {"requirement_id": "R3", "project_ids": ["acme-order-query"], "strength": "partial", "reason": "卡片中有参与 Prometheus 监控告警建设"},
+        {"requirement_id": "R4", "project_ids": ["go-ratelimit", "internet-seckill"], "strength": "partial", "reason": "有分布式限流组件与秒杀系统经验"},
         {"requirement_id": "R5", "project_ids": [], "strength": "gap", "reason": "项目库中没有 Rust 证据"},
     ],
     "project_ranking": [
-        {"project_id": "alpha-scheduler", "score": 92, "reason": "调度与 K8s 直接相关"},
-        {"project_id": "oss-proxy", "score": 55, "reason": "LLM 网关加分"},
-        {"project_id": "beta-inference", "score": 45, "reason": "推理缓存部分相关"},
+        {"project_id": "acme-order-query", "score": 92, "reason": "高并发查询优化与监控直接相关"},
+        {"project_id": "go-ratelimit", "score": 55, "reason": "分布式限流加分"},
+        {"project_id": "internet-seckill", "score": 45, "reason": "秒杀系统部分相关"},
     ],
     "gaps": [{"requirement_id": "R5", "text": "Rust 开发经验", "advice": "项目库中无证据，不要写进简历。"}],
 }
 
 SAMPLE_DRAFT = {
-    "headline": "算力平台与调度系统工程师",
-    "summary": ["具备千卡级 GPU 池调度与自研调度器落地经验。", "熟悉 Kubernetes 与 Prometheus。"],
+    "headline": "高并发后端工程师",
+    "summary": ["具备高并发订单查询优化与缓存实践经验。", "熟悉 Redis、Kafka 与 Prometheus 监控告警。"],
     "skills": [
-        {"group": "平台", "items": ["Kubernetes", "Prometheus"]},
-        {"group": "语言", "items": ["Python"]},
+        {"group": "后端与存储", "items": ["Redis", "Kafka"]},
+        {"group": "可观测性与运维", "items": ["Prometheus"]},
     ],
-    "experience_intros": [{"experience_id": "alpha", "text": "负责算力池规划与调度，服务千卡级 GPU 池。"}],
+    "experience_intros": [{"experience_id": "acme", "text": "负责订单与履约域核心服务，团队 6 人。"}],
     "bullets": [
         {
-            "project_id": "alpha-scheduler",
-            "text": "以自研调度器替代 K8s 默认调度，接管排队与优先级，排队吞吐提升。",
+            "project_id": "acme-order-query",
+            "text": "使用 Redis 多级缓存与字段裁剪重构订单查询服务，P99 延迟从 820ms 降至 180ms。",
             "sources": ["a1", "r1"],
         },
         {
-            "project_id": "oss-proxy",
-            "text": "实现 OpenAI 兼容代理与流式转发，GitHub 获取 300 stars。",
+            "project_id": "go-ratelimit",
+            "text": "基于 Redis 滑动窗口实现分布式限流库，GitHub 获得 300+ Star。",
             "sources": ["a1", "r1"],
         },
         {
-            "project_id": "beta-inference",
-            "text": "使用 Redis 推理缓存，按模型选择 CPU 或 GPU。",
+            "project_id": "internet-seckill",
+            "text": "使用 Redis Lua 扣减库存，并通过消息队列削峰。",
             "sources": ["a1"],
         },
     ],
@@ -321,97 +321,31 @@ SAMPLE_DRAFT = {
 }
 
 SAMPLE_EXTRACT = {
-    "experience_id": "alpha",
+    "experience_id": "internet",
     "new_experience": None,
     "project": {
-        "id": "alpha-quota",
-        "name": "配额系统",
+        "id": "internet-coupon",
+        "name": "优惠券核销服务",
         "kind": "work",
         "ownership": "owned",
-        "summary": "多层级算力配额管理系统。",
-        "actions": ["设计额度划分、转让和临时扩缩规则"],
+        "summary": "优惠券发放与核销服务，支持幂等与对账。",
+        "actions": ["设计优惠券发放、核销的幂等与对账机制"],
         "results": [],
         "metrics": [],
-        "tech": ["Spring Boot", "React"],
-        "themes": ["配额治理", "全栈平台"],
+        "tech": ["Go", "MySQL"],
+        "themes": ["营销活动", "幂等", "对账"],
     },
 }
 
 SAMPLE_IMPORTED = {
-    "me": {
-        "basics": {
-            "name": "林舟",
-            "subtitle": "北京 · 平台工程",
-            "contacts": ["138-0000-0000", "lin@example.com", {"text": "GitHub", "url": "https://github.com/example"}],
-        },
-        "education": [
-            {"school": "示例大学", "location": "北京", "degree": "计算机科学硕士", "period": "2017–2019"}
-        ],
-        "experiences": [
-            {
-                "id": "alpha",
-                "company": "甲公司",
-                "unit": "算力平台",
-                "role": "高级工程师",
-                "location": "北京",
-                "period": {"start": "2024-07", "end": "present"},
-                "overview": ["负责算力池规划与调度，服务千卡级 GPU 池。"],
-                "metrics": [{"label": "日任务吞吐", "value": "50 万 → 500 万"}],
-            },
-            {
-                "id": "beta",
-                "company": "乙公司",
-                "role": "软件工程师",
-                "location": "上海",
-                "period": {"start": "2020-02", "end": "2024-06"},
-                "overview": ["参与仿真调度系统建设。"],
-                "metrics": [],
-            },
-        ],
-        "skills": [
-            {"group": "语言", "items": ["Python", "Go"]},
-            {"group": "平台", "items": ["Kubernetes", "Prometheus"]},
-        ],
-        "honors": ["最佳新人奖"],
-    },
-    "projects": [
-        {
-            "id": "alpha-scheduler",
-            "name": "自研调度器",
-            "kind": "work",
-            "experience": "alpha",
-            "ownership": "led",
-            "summary": "面向仿真的自研任务调度器。",
-            "actions": [
-                "以自研调度器替代 K8s 默认调度，接管排队与优先级",
-                {"text": "参与监控告警规则建设", "ownership": "participated"},
-            ],
-            "results": ["排队吞吐提升"],
-            "metrics": [],
-            "tech": ["Kubernetes", "GPU"],
-            "themes": ["资源调度", "异构算力"],
-        },
-        {
-            "id": "oss-proxy",
-            "name": "llm-proxy",
-            "kind": "personal",
-            "ownership": "owned",
-            "period": {"start": "2025-01", "end": "present"},
-            "summary": "开源 LLM 代理。",
-            "actions": ["实现 OpenAI 兼容代理与流式转发"],
-            "results": ["GitHub 300 stars"],
-            "metrics": [],
-            "tech": ["Python", "FastAPI"],
-            "themes": ["LLM 网关"],
-            "links": [{"label": "GitHub", "url": "https://github.com/example/llm-proxy"}],
-        },
-    ],
+    "me": copy.deepcopy(SAMPLE_ME_RAW),
+    "projects": [copy.deepcopy(SAMPLE_PROJECTS_RAW[0]), copy.deepcopy(SAMPLE_PROJECTS_RAW[2])],
 }
 
 SAMPLE_JD = (
-    "岗位：平台工程高级工程师\n"
-    "负责大规模 GPU 资源调度平台建设，要求熟悉 Kubernetes，具备监控告警体系经验；"
-    "有 LLM 网关经验优先，熟悉 Rust 者优先。\n"
+    "岗位：高级后端开发工程师\n"
+    "负责高并发订单服务优化，要求熟悉 Redis、Kafka、MySQL，具备 Prometheus 监控告警经验；"
+    "有分布式限流或开源项目经验优先，熟悉 Rust 者优先。\n"
 )
 
 _ENV_KEYS = (
@@ -474,10 +408,10 @@ def run_cli(argv):
 class SchemaTests(unittest.TestCase):
     def test_normalize_me(self):
         me = sample_me()
-        self.assertEqual(me["basics"]["name"], "林舟")
+        self.assertEqual(me["basics"]["name"], "张三")
         self.assertEqual(len(me["experiences"]), 2)
-        self.assertEqual(me["experiences"][0]["period"], {"start": "2024-07", "end": "present"})
-        self.assertEqual(me["honors"], ["最佳新人奖"])
+        self.assertEqual(me["experiences"][0]["period"], {"start": "2023-07", "end": "present"})
+        self.assertEqual(me["honors"], ["某大学奖学金 2 次"])
 
     def test_me_errors_and_warnings(self):
         raw = {
@@ -509,7 +443,7 @@ class SchemaTests(unittest.TestCase):
         base = copy.deepcopy(SAMPLE_PROJECTS_RAW[0])
         bad = copy.deepcopy(base)
         bad.update({"id": "Bad_ID", "kind": "work", "experience": "ghost", "ownership": "boss", "actions": [], "metrics": [{"label": "x"}], "links": [{"label": "x", "url": "ftp://x"}]})
-        project, errors, _ = normalize_project(bad, "p", experience_ids={"alpha"})
+        project, errors, _ = normalize_project(bad, "p", experience_ids={"acme"})
         self.assertIsNone(project)
         joined = "\n".join(errors)
         for expected in ("id 只能包含", "ownership 只能是", "experience 引用了不存在", "actions 至少需要一条", "metrics[0].value", "links[0].url"):
@@ -518,30 +452,33 @@ class SchemaTests(unittest.TestCase):
         # 非工作项目 period 可省略（导入旧简历时无法确认时间），但会给出警告，简历中不显示时间
         personal = copy.deepcopy(SAMPLE_PROJECTS_RAW[2])
         personal.pop("period")
-        project, errors, warnings = normalize_project(personal, "p", experience_ids={"alpha"})
+        project, errors, warnings = normalize_project(personal, "p", experience_ids={"acme"})
         self.assertEqual(errors, [])
-        self.assertEqual(project["id"], "oss-proxy")
+        self.assertEqual(project["id"], "go-ratelimit")
         self.assertNotIn("period", project)
         self.assertTrue(any("没有 period" in w for w in warnings))
         bad_period = copy.deepcopy(SAMPLE_PROJECTS_RAW[2])
         bad_period["period"] = {"start": "2025-13", "end": "present"}
-        project, errors, _ = normalize_project(bad_period, "p", experience_ids={"alpha"})
+        project, errors, _ = normalize_project(bad_period, "p", experience_ids={"acme"})
         self.assertIsNone(project)
         self.assertTrue(any("period.start" in e for e in errors))
 
         work_with_period_ok = copy.deepcopy(base)
-        work_with_period_ok["period"] = {"start": "2024-07", "end": "present"}
-        project, errors, _ = normalize_project(work_with_period_ok, "p", experience_ids={"alpha"})
+        work_with_period_ok["period"] = {"start": "2023-07", "end": "present"}
+        project, errors, _ = normalize_project(work_with_period_ok, "p", experience_ids={"acme"})
         self.assertEqual(errors, [])
-        self.assertEqual(project["experience"], "alpha")
+        self.assertEqual(project["experience"], "acme")
         # 动作上的 ownership 覆盖被保留
-        self.assertEqual(project["actions"][1], {"text": "参与监控告警规则建设", "ownership": "participated"})
+        self.assertEqual(
+            project["actions"][1],
+            {"text": "参与核心接口 Prometheus 监控告警建设", "ownership": "participated"},
+        )
 
     def test_project_warning_without_tags(self):
         raw = copy.deepcopy(SAMPLE_PROJECTS_RAW[0])
         raw["tech"] = []
         raw["themes"] = []
-        _, errors, warnings = normalize_project(raw, "p", experience_ids={"alpha"})
+        _, errors, warnings = normalize_project(raw, "p", experience_ids={"acme"})
         self.assertEqual(errors, [])
         self.assertTrue(any("没有 tech 也没有 themes" in w for w in warnings))
 
@@ -578,26 +515,26 @@ class SchemaTests(unittest.TestCase):
         analysis = validate_jd_analysis(SAMPLE_ANALYSIS)
         raw = {
             "matches": [
-                {"requirement_id": "R1", "project_ids": ["alpha-scheduler", "ghost"], "strength": "strong", "reason": "ok"},
+                {"requirement_id": "R1", "project_ids": ["acme-order-query", "ghost"], "strength": "strong", "reason": "ok"},
                 {"requirement_id": "R2", "project_ids": ["ghost"], "strength": "strong", "reason": "bad"},
-                {"requirement_id": "R3", "project_ids": ["alpha-scheduler"], "strength": "BOSS", "reason": "x"},
-                {"requirement_id": "R99", "project_ids": ["alpha-scheduler"], "strength": "strong"},
+                {"requirement_id": "R3", "project_ids": ["acme-order-query"], "strength": "BOSS", "reason": "x"},
+                {"requirement_id": "R99", "project_ids": ["acme-order-query"], "strength": "strong"},
             ],
             "project_ranking": [
-                {"project_id": "alpha-scheduler", "score": 150},
+                {"project_id": "acme-order-query", "score": 150},
                 {"project_id": "ghost", "score": 99},
-                {"project_id": "oss-proxy", "score": "bad"},
+                {"project_id": "go-ratelimit", "score": "bad"},
             ],
             "gaps": [{"requirement_id": "R2", "advice": "补真实项目"}],
         }
         out = validate_match(raw, analysis, projects)
         by_req = {m["requirement_id"]: m for m in out["matches"]}
         self.assertEqual(set(by_req), {"R1", "R2", "R3", "R4", "R5"})
-        self.assertEqual(by_req["R1"]["project_ids"], ["alpha-scheduler"])
+        self.assertEqual(by_req["R1"]["project_ids"], ["acme-order-query"])
         self.assertEqual(by_req["R2"]["strength"], "gap")
         self.assertEqual(by_req["R3"]["strength"], "partial")
         self.assertEqual(by_req["R4"]["strength"], "gap")  # 模型漏掉的需求按缺口补
-        self.assertEqual(out["project_ranking"][0], {"project_id": "alpha-scheduler", "score": 100, "reason": ""})
+        self.assertEqual(out["project_ranking"][0], {"project_id": "acme-order-query", "score": 100, "reason": ""})
         self.assertEqual(out["project_ranking"][1]["score"], 0)
         gap_ids = {g["requirement_id"] for g in out["gaps"]}
         self.assertTrue({"R2", "R4", "R5"} <= gap_ids)
@@ -609,7 +546,7 @@ class SchemaTests(unittest.TestCase):
         projects = sample_projects(me)
         raw = copy.deepcopy(SAMPLE_DRAFT)
         raw["skills"] = [
-            {"group": "平台", "items": ["Kubernetes", "Rust"]},   # Rust 不在清单里 -> 过滤
+            {"group": "后端与存储", "items": ["Redis", "Rust"]},   # Rust 不在清单里 -> 过滤
             {"group": "不存在", "items": ["X"]},
         ]
         raw["bullets"].append({"project_id": "ghost", "text": "x", "sources": ["a1"]})
@@ -623,17 +560,17 @@ class SchemaTests(unittest.TestCase):
         self.assertIn("a99", str(ctx.exception))
 
         raw = copy.deepcopy(SAMPLE_DRAFT)
-        raw["skills"] = [{"group": "平台", "items": ["Kubernetes", "Rust"]}]
-        raw["experience_intros"] = [{"experience_id": "alpha", "text": "  "}, {"experience_id": "ghost", "text": "x"}]
+        raw["skills"] = [{"group": "后端与存储", "items": ["Redis", "Rust"]}]
+        raw["experience_intros"] = [{"experience_id": "acme", "text": "  "}, {"experience_id": "ghost", "text": "x"}]
         out = validate_draft(raw, me=me, projects=projects, pages=2)
-        self.assertEqual(out["skills"], [{"group": "平台", "items": ["Kubernetes"]}])
+        self.assertEqual(out["skills"], [{"group": "后端与存储", "items": ["Redis"]}])
         self.assertEqual(out["experience_intros"], [])
 
         # 只返回无效技能时，回退到完整技能清单（不会丢失技能栏）
         raw = copy.deepcopy(SAMPLE_DRAFT)
-        raw["skills"] = [{"group": "平台", "items": ["Rust"]}]
+        raw["skills"] = [{"group": "后端与存储", "items": ["Rust"]}]
         out = validate_draft(raw, me=me, projects=projects, pages=2)
-        self.assertEqual([g["group"] for g in out["skills"]], ["语言", "平台"])
+        self.assertEqual([g["group"] for g in out["skills"]], ["语言", "后端与存储", "可观测性与运维"])
 
     def test_draft_strips_accidental_list_prefixes(self):
         me = sample_me()
@@ -641,11 +578,11 @@ class SchemaTests(unittest.TestCase):
         raw = copy.deepcopy(SAMPLE_DRAFT)
         raw["headline"] = "- 定位"
         raw["summary"] = ["1. 第一条优势", "• 第二条优势", "-5% 延迟不算前缀"]
-        raw["bullets"][0]["text"] = "- 以自研调度器替代 K8s 默认调度，接管排队与优先级，排队吞吐提升。"
+        raw["bullets"][0]["text"] = "- 使用 Redis 多级缓存与字段裁剪重构订单查询服务，P99 延迟从 820ms 降至 180ms。"
         out = validate_draft(raw, me=me, projects=projects, pages=2)
         self.assertEqual(out["headline"], "定位")
         self.assertEqual(out["summary"], ["第一条优势", "第二条优势", "-5% 延迟不算前缀"])
-        self.assertTrue(out["bullets"][0]["text"].startswith("以自研调度器"))
+        self.assertTrue(out["bullets"][0]["text"].startswith("使用 Redis 多级缓存"))
 
     def test_draft_budget_truncation(self):
         me = sample_me()
@@ -653,7 +590,7 @@ class SchemaTests(unittest.TestCase):
         raw = copy.deepcopy(SAMPLE_DRAFT)
         raw["summary"] = [f"优势{i}" for i in range(6)]
         raw["bullets"] = [
-            {"project_id": "alpha-scheduler", "text": f"要点{i}", "sources": ["a1"]} for i in range(8)
+            {"project_id": "acme-order-query", "text": f"要点{i}", "sources": ["a1"]} for i in range(8)
         ]
         out = validate_draft(raw, me=me, projects=projects, pages=1)
         self.assertEqual(len(out["summary"]), 2)
@@ -675,13 +612,15 @@ class SchemaTests(unittest.TestCase):
         projects = sample_projects(me)
         catalog = candidate_skill_catalog(me, projects)
         self.assertEqual(catalog[0]["group"], "相关技术")
-        self.assertIn("Kubernetes", catalog[0]["items"])
+        self.assertIn("Redis", catalog[0]["items"])
+        self.assertIn("Go", catalog[0]["items"])
         raw = copy.deepcopy(SAMPLE_DRAFT)
         raw["skills"] = [{"group": "随便", "items": ["Python"]}]
         out = validate_draft(raw, me=me, projects=projects, pages=2)
         self.assertEqual(out["skills"][0]["group"], "相关技术")
-        self.assertIn("Kubernetes", out["skills"][0]["items"])
         self.assertIn("Redis", out["skills"][0]["items"])
+        self.assertIn("Go", out["skills"][0]["items"])
+        self.assertIn("Gin", out["skills"][0]["items"])
 
     def test_extracted_project_with_new_experience(self):
         me = sample_me()
@@ -707,7 +646,7 @@ class SchemaTests(unittest.TestCase):
             validate_extracted_project(bad, me=me, projects=projects)
 
         dup = copy.deepcopy(SAMPLE_EXTRACT)
-        dup["project"]["id"] = "oss-proxy"
+        dup["project"]["id"] = "go-ratelimit"
         with self.assertRaises(ValueError):
             validate_extracted_project(dup, me=me, projects=projects)
 
@@ -721,7 +660,7 @@ class AuditTests(unittest.TestCase):
     def test_quantities_extraction(self):
         self.assertEqual(extract_quantities("从 50 万提升到 500 万，利用率约 20% → 40%+"), {"50万", "500万", "20%", "40%+"})
         self.assertEqual(extract_quantities("P0 异常 30 分钟内发现，K8s 与 GPT-4"), {"30分钟"})
-        self.assertEqual(extract_quantities("覆盖 10 万核 CPU 与千卡级 GPU 池"), {"10万核"})
+        self.assertEqual(extract_quantities("覆盖 10 万核 CPU 与 20% 资源"), {"10万核", "20%"})
         self.assertEqual(extract_quantities("2024.07 – 至今"), {"2024.07"})
 
     def test_tech_tokens_extraction(self):
@@ -733,8 +672,8 @@ class AuditTests(unittest.TestCase):
         me, projects, draft = sample_me(), sample_projects(), sample_draft()
         bad = copy.deepcopy(draft)
         bad["bullets"][0] = {
-            "project_id": "beta-inference",
-            "text": "使用 Redis 推理缓存并接入 Kafka，延迟降低 50%。",
+            "project_id": "internet-seckill",
+            "text": "使用 Redis Lua 扣减库存并接入 Flink，延迟降低 50%。",
             "sources": ["a1"],
         }
         issues = run_deterministic_audit(me, projects, bad)
@@ -743,14 +682,14 @@ class AuditTests(unittest.TestCase):
         self.assertIn("unsupported_tech", codes)
         messages = "\n".join(i["message"] for i in issues)
         self.assertIn("50%", messages)
-        self.assertIn("kafka", messages)
+        self.assertIn("flink", messages)
 
     def test_ownership_upgrade_is_flagged_and_source_override_allowed(self):
         me, projects, draft = sample_me(), sample_projects(), sample_draft()
         bad = copy.deepcopy(draft)
         bad["bullets"][2] = {
-            "project_id": "beta-inference",
-            "text": "负责 Redis 推理缓存，按模型选择 CPU 或 GPU。",
+            "project_id": "internet-seckill",
+            "text": "负责使用 Redis Lua 扣减库存，并通过消息队列削峰。",
             "sources": ["a1"],
         }
         codes = [i["code"] for i in run_deterministic_audit(me, projects, bad)]
@@ -759,8 +698,8 @@ class AuditTests(unittest.TestCase):
         # 引用的是项目里明确写了“参与”的动作，原始文本自带“参与”，不能升级成“主导”
         bad2 = copy.deepcopy(draft)
         bad2["bullets"][0] = {
-            "project_id": "alpha-scheduler",
-            "text": "主导监控告警规则建设。",
+            "project_id": "acme-order-query",
+            "text": "主导核心接口 Prometheus 监控告警建设。",
             "sources": ["a2"],
         }
         codes2 = [i["code"] for i in run_deterministic_audit(me, projects, bad2)]
@@ -768,16 +707,20 @@ class AuditTests(unittest.TestCase):
 
         # 原始事实本身写了“负责”时，即使项目默认 core 也允许保留原词
         me2, projects2, draft2 = sample_me(), sample_projects(), sample_draft()
-        projects2[1]["actions"] = ["负责 Redis 推理缓存的选型与接入"]
-        draft2["bullets"][2] = {"project_id": "beta-inference", "text": "负责 Redis 推理缓存的选型与接入。", "sources": ["a1"]}
+        projects2[1]["actions"] = ["负责 Redis 库存扣减与缓存接入"]
+        draft2["bullets"][2] = {"project_id": "internet-seckill", "text": "负责 Redis 库存扣减与缓存接入。", "sources": ["a1"]}
         self.assertNotIn("ownership_upgrade", [i["code"] for i in run_deterministic_audit(me2, projects2, draft2)])
 
     def test_metric_must_be_cited(self):
         me, projects, draft = sample_me(), sample_projects(), sample_draft()
-        projects[0]["metrics"] = [{"label": "GPU 计算利用率", "value": "20% → 40%+"}]
-        projects[0]["actions"].append("优化单卡并发，将 GPU 计算利用率从 20% 提升到 40%+")
+        projects[0]["metrics"] = [{"label": "数据库 QPS", "value": "下降 45%"}]
+        projects[0]["actions"].append("通过 Redis 多级缓存与字段裁剪，将数据库 QPS 降低 45%")
         bad = copy.deepcopy(draft)
-        bad["bullets"][0] = {"project_id": "alpha-scheduler", "text": "优化单卡并发，GPU 计算利用率从 20% 提升到 40%+。", "sources": ["a1"]}
+        bad["bullets"][0] = {
+            "project_id": "acme-order-query",
+            "text": "通过 Redis 多级缓存与字段裁剪，将数据库 QPS 降低 45%。",
+            "sources": ["a1"],
+        }
         codes = [i["code"] for i in run_deterministic_audit(me, projects, bad)]
         self.assertIn("unsupported_number", codes)
         ok = copy.deepcopy(bad)
@@ -787,9 +730,9 @@ class AuditTests(unittest.TestCase):
     def test_summary_intro_and_headline_checks(self):
         me, projects, draft = sample_me(), sample_projects(), sample_draft()
         bad = copy.deepcopy(draft)
-        bad["headline"] = "10 年 Rust 调度专家"
-        bad["summary"] = ["服务 999 万日任务，搭建 Agent 平台。"]
-        bad["experience_intros"] = [{"experience_id": "beta", "text": "负责仿真调度系统建设。"}]
+        bad["headline"] = "10 年 Rust 后端专家"
+        bad["summary"] = ["服务 999 万订单，搭建 Serverless 平台。"]
+        bad["experience_intros"] = [{"experience_id": "internet", "text": "主导秒杀系统建设。"}]
         issues = run_deterministic_audit(me, projects, bad)
         by_item = {}
         for issue in issues:
@@ -798,14 +741,14 @@ class AuditTests(unittest.TestCase):
         self.assertIn("unsupported_tech", by_item.get("headline", set()))
         self.assertIn("unsupported_number", by_item.get("summary-1", set()))
         self.assertIn("unsupported_tech", by_item.get("summary-1", set()))
-        self.assertIn("ownership_upgrade", by_item.get("intro-beta", set()))
-        # 原有 intro-alpha 的“负责”可由经历 overview 原文支持，不应误报
-        self.assertNotIn("ownership_upgrade", by_item.get("intro-alpha", set()))
+        self.assertIn("ownership_upgrade", by_item.get("intro-internet", set()))
+        # 原有 intro-acme 的“负责”可由经历 overview 原文支持，不应误报
+        self.assertNotIn("ownership_upgrade", by_item.get("intro-acme", set()))
 
     def test_unsupported_skill_is_flagged(self):
         me, projects, draft = sample_me(), sample_projects(), sample_draft()
         bad = copy.deepcopy(draft)
-        bad["skills"] = [{"group": "平台", "items": ["Kubernetes", "Rust"]}]
+        bad["skills"] = [{"group": "后端与存储", "items": ["Redis", "Rust"]}]
         codes = [i["code"] for i in run_deterministic_audit(me, projects, bad)]
         self.assertIn("unsupported_skill", codes)
 
@@ -816,11 +759,11 @@ class AuditTests(unittest.TestCase):
         skill_refs = [s["ref"] for s in summary["sources"] if s["ref"].startswith("skill:")]
         self.assertEqual(len(skill_refs), 3)
         self.assertEqual(len(set(skill_refs)), 3)
-        self.assertTrue(any(s["ref"] == "alpha-scheduler:a1" for s in summary["sources"]))
-        self.assertTrue(any(s["ref"] == "experience:alpha:o1" for s in summary["sources"]))
+        self.assertTrue(any(s["ref"] == "acme-order-query:a1" for s in summary["sources"]))
+        self.assertTrue(any(s["ref"] == "experience:acme:o1" for s in summary["sources"]))
         bullet1 = next(item for item in items if item["id"] == "bullet-1")
         refs = [s["ref"] for s in bullet1["sources"]]
-        self.assertEqual(refs, ["alpha-scheduler:a1", "alpha-scheduler:r1", "alpha-scheduler:tags"])
+        self.assertEqual(refs, ["acme-order-query:a1", "acme-order-query:r1", "acme-order-query:tags"])
 
     def test_semantic_verdict_merging(self):
         me, projects, draft = sample_me(), sample_projects(), sample_draft()
@@ -853,7 +796,7 @@ class AuditTests(unittest.TestCase):
         self.assertIn("# 简历审计报告", text)
         self.assertIn("结论：**通过**", text)
         self.assertIn("有依据", text)
-        self.assertIn("alpha-scheduler:a1", text)
+        self.assertIn("acme-order-query:a1", text)
         self.assertIn("R5", text)
         self.assertIn("缺口", text)
 
@@ -864,18 +807,18 @@ class TailorRenderTests(unittest.TestCase):
         me, projects, draft = sample_me(), sample_projects(), sample_draft()
         md = render_resume_markdown(me, projects, draft)
         lines = md.splitlines()
-        self.assertEqual(lines[0], "# 林舟")
-        self.assertIn("北京 · 平台工程", md)
-        self.assertIn("[GitHub](https://github.com/example)", md)
+        self.assertEqual(lines[0], "# 张三")
+        self.assertIn("上海 · 后端开发工程师", md)
+        self.assertIn("[GitHub](https://github.com/zhangsan)", md)
         self.assertIn("## 个人优势", md)
-        self.assertIn("**算力平台与调度系统工程师**", md)
-        self.assertIn("### 甲公司 · 算力平台｜北京｜高级工程师｜2024.07 – 至今", md)
-        self.assertIn("### 乙公司｜上海｜软件工程师｜2020.02 – 2024.06", md)
-        self.assertIn("### llm-proxy · [GitHub](https://github.com/example/llm-proxy)｜个人项目｜2025.01 – 至今", md)
+        self.assertIn("**高并发后端工程师**", md)
+        self.assertIn("### 某科技有限公司 · 订单与履约｜上海｜高级后端开发工程师｜2023.07 – 至今", md)
+        self.assertIn("### 某互联网公司｜上海｜后端开发工程师｜2021.07 – 2023.06", md)
+        self.assertIn("### go-ratelimit 分布式限流组件 · [GitHub](https://github.com/zhangsan/go-ratelimit)｜个人项目｜2024.03 – 至今", md)
         # 技能多条应属于同一个列表（中间不能有空行）
         skill_block = md.split("## 个人技能", 1)[1].split("## 教育背景", 1)[0].strip().splitlines()
-        self.assertEqual(skill_block, ["- **平台**：Kubernetes；Prometheus", "- **语言**：Python"])
-        self.assertIn("### 示例大学 · 北京｜计算机科学硕士｜2017–2019", md)
+        self.assertEqual(skill_block, ["- **后端与存储**：Redis；Kafka", "- **可观测性与运维**：Prometheus"])
+        self.assertIn("### 某大学 · 上海｜计算机科学与技术 · 本科｜2017.09 – 2021.06", md)
         self.assertIn("## 荣誉奖项", md)
         self.assertTrue(md.endswith("\n"))
         # 章节顺序
@@ -886,15 +829,15 @@ class TailorRenderTests(unittest.TestCase):
         html = render_html(md)
         # 2 段工作经历 + 1 个个人项目 + 1 段教育背景：日期都应被右对齐
         self.assertEqual(html.count('<h3 class="entry">'), 4)
-        self.assertIn('<span class="entry-date">2025.01 – 至今</span>', html)
+        self.assertIn('<span class="entry-date">2024.03 – 至今</span>', html)
 
     def test_work_experience_without_selected_bullets_keeps_overview(self):
         me, projects, draft = sample_me(), sample_projects(), sample_draft()
-        draft["bullets"] = [b for b in draft["bullets"] if b["project_id"] != "beta-inference"]
+        draft["bullets"] = [b for b in draft["bullets"] if b["project_id"] != "internet-seckill"]
         draft["experience_intros"] = []
         md = render_resume_markdown(me, projects, draft)
-        self.assertIn("### 乙公司｜上海｜软件工程师｜2020.02 – 2024.06", md)
-        self.assertIn("参与仿真调度系统建设。", md)
+        self.assertIn("### 某互联网公司｜上海｜后端开发工程师｜2021.07 – 2023.06", md)
+        self.assertIn("负责营销活动与用户增长相关服务。", md)
 
     def test_match_report(self):
         me = sample_me()
@@ -902,13 +845,13 @@ class TailorRenderTests(unittest.TestCase):
         analysis = validate_jd_analysis(SAMPLE_ANALYSIS)
         match = validate_match(SAMPLE_MATCH, analysis, projects)
         report = render_match_markdown(analysis, match, projects)
-        self.assertIn("# JD 匹配报告：平台工程高级工程师 @ 示例科技", report)
-        self.assertIn("| R1 | 必须 | 大规模 GPU 资源调度经验 | 自研调度器 | 强匹配 |", report)
+        self.assertIn("# JD 匹配报告：高级后端开发工程师 @ 示例科技", report)
+        self.assertIn("| R1 | 必须 | 高并发服务与性能优化经验 | 订单查询服务重构 | 强匹配 |", report)
         self.assertIn("| R5 | 优先 | Rust 开发经验 | — | 缺口 |", report)
         self.assertIn("## 缺口", report)
         self.assertIn("不要写进简历", report)
-        self.assertIn("**R1**：负责大规模 GPU 资源调度", report)
-        self.assertIn("**自研调度器**（`alpha-scheduler`）— 92 分", report)
+        self.assertIn("**R1**：负责高并发订单服务优化", report)
+        self.assertIn("**订单查询服务重构**（`acme-order-query`）— 92 分", report)
 
 
 @unittest.skipUnless(HAS_YAML, "需要可选依赖 PyYAML")
@@ -1346,7 +1289,7 @@ class StorageAndPipelineTests(unittest.TestCase):
             render_pdf=False,
         )
         draft = json.loads((out / "draft.json").read_text(encoding="utf-8"))
-        draft["bullets"][2] = {"project_id": "beta-inference", "text": "主导 Redis 缓存，延迟降低 80%。", "sources": ["a1"]}
+        draft["bullets"][2] = {"project_id": "internet-seckill", "text": "主导 Redis 缓存，延迟降低 80%。", "sources": ["a1"]}
         (out / "draft.json").write_text(json.dumps(draft, ensure_ascii=False), encoding="utf-8")
         audited = run_audit_from_dir(out, llm=None, semantic=False)
         codes = {i["code"] for i in audited["audit"]["issues"]}
@@ -1397,10 +1340,10 @@ class TailorCliTests(unittest.TestCase):
         self.assertIn("校验通过", out)
         rc, out, err = run_cli(["list", "--json"])
         data = json.loads(out)
-        self.assertEqual([p["id"] for p in data], ["alpha-scheduler", "beta-inference", "oss-proxy"])
+        self.assertEqual([p["id"] for p in data], ["acme-order-query", "internet-seckill", "go-ratelimit"])
         rc, out, err = run_cli(["list"])
         self.assertEqual(rc, 0)
-        self.assertIn("alpha-scheduler", out)
+        self.assertIn("acme-order-query", out)
         self.assertIn("共 3 个项目", out)
 
     def test_add_file_remove_and_edit(self):
@@ -1439,7 +1382,7 @@ class TailorCliTests(unittest.TestCase):
         os.environ["EDITOR"] = "true"
         rc, out, err = run_cli(["edit"])
         self.assertEqual(rc, 0, out)
-        rc, out, err = run_cli(["edit", "alpha-scheduler"])
+        rc, out, err = run_cli(["edit", "acme-order-query"])
         self.assertEqual(rc, 0, out)
         rc, out, err = run_cli(["edit", "ghost"])
         self.assertEqual(rc, 1)
@@ -1466,19 +1409,19 @@ class TailorCliTests(unittest.TestCase):
 
         answers = [
             "",  # 项目类型：默认 work
-            "1",  # 所属经历：alpha
-            "alpha-quota",  # 项目 ID
-            "配额系统",  # 名称
+            "1",  # 所属经历：acme
+            "acme-cache",  # 项目 ID
+            "订单缓存优化",  # 名称
             "2",  # 贡献级别：owned
-            "多层级算力配额管理系统。",  # 简介
+            "订单查询多级缓存与字段裁剪优化。",  # 简介
             "",  # 背景
-            "设计额度划分与转让规则",  # 动作 1
+            "设计多级缓存与字段裁剪方案",  # 动作 1
             "",  # 动作结束
             "",  # 结果为空
-            "覆盖部门数 | 12 个 | 全公司",  # 指标
+            "覆盖接口数 | 12 个 | 订单域",  # 指标
             "",  # 指标结束
-            "Spring Boot, React",  # 技术
-            "配额治理、全栈平台",  # 主题
+            "Redis, Go",  # 技术
+            "缓存、查询优化",  # 主题
             "",  # 确认保存（默认 Y）
         ]
         with patch("builtins.input", side_effect=answers) as mocked_input, patch("sys.stdin", FakeStdin()):
@@ -1487,12 +1430,12 @@ class TailorCliTests(unittest.TestCase):
         self.assertEqual(mocked_input.call_count, len(answers))
         self.assertIn("已保存 1 个项目", out)
         data = json.loads(run_cli(["list", "--json"])[1])
-        added = next(p for p in data if p["id"] == "alpha-quota")
+        added = next(p for p in data if p["id"] == "acme-cache")
         self.assertEqual(added["ownership"], "owned")
-        self.assertEqual(added["experience"], "alpha")
-        self.assertEqual(added["metrics"], [{"label": "覆盖部门数", "value": "12 个", "scope": "全公司"}])
-        self.assertEqual(added["tech"], ["Spring Boot", "React"])
-        self.assertEqual(added["themes"], ["配额治理", "全栈平台"])
+        self.assertEqual(added["experience"], "acme")
+        self.assertEqual(added["metrics"], [{"label": "覆盖接口数", "value": "12 个", "scope": "订单域"}])
+        self.assertEqual(added["tech"], ["Redis", "Go"])
+        self.assertEqual(added["themes"], ["缓存", "查询优化"])
 
     def test_add_interactive_with_new_experience(self):
         self._write_profile()
@@ -1543,15 +1486,15 @@ class TailorCliTests(unittest.TestCase):
     def test_add_notes_with_fake_llm(self):
         self._write_profile()
         notes = self.ws_dir / "notes.md"
-        notes.write_text("做了一个配额系统，负责设计额度规则。", encoding="utf-8")
+        notes.write_text("做了优惠券核销服务，负责设计幂等与对账机制。", encoding="utf-8")
         rc, out, err = self._run_with_fake(["add", str(notes), "--yes"])
         self.assertEqual(rc, 0, err)
-        self.assertIn("alpha-quota", out)
+        self.assertIn("internet-coupon", out)
         rc, out, err = run_cli(["list", "--json"])
         ids = [p["id"] for p in json.loads(out)]
-        self.assertIn("alpha-quota", ids)
+        self.assertIn("internet-coupon", ids)
         self.assertEqual(len(self.fake.calls), 1)
-        self.assertIn("配额系统", self.fake.calls[0]["user"])
+        self.assertIn("优惠券核销服务", self.fake.calls[0]["user"])
 
     def test_add_notes_with_new_experience(self):
         self._write_profile()
@@ -1630,9 +1573,9 @@ class TailorCliTests(unittest.TestCase):
         self.assertTrue((app / "resume.md").is_file())
         self.assertFalse((app / "resume.pdf").exists())
         text = (app / "resume.md").read_text(encoding="utf-8")
-        self.assertIn("# 林舟", text)
+        self.assertIn("# 张三", text)
         self.assertIn("## 个人优势", text)
-        self.assertIn("llm-proxy", text)
+        self.assertIn("go-ratelimit", text)
         self.assertIn("## 个人技能", text)
         self.assertNotIn("Rust", text)
         self.assertNotIn("9 年", text)
@@ -1679,7 +1622,7 @@ class TailorCliTests(unittest.TestCase):
         apps = self.ws_dir / "applications"
         dirs = [p for p in apps.iterdir() if p.is_dir()]
         self.assertEqual(len(dirs), 1)
-        self.assertTrue(dirs[0].name.startswith("示例科技-平台工程高级工程师-"))
+        self.assertTrue(dirs[0].name.startswith("示例科技-高级后端开发工程师-"))
         self.assertIn("输出目录", out)
 
 
@@ -1813,7 +1756,7 @@ class ProjectLifecycleTests(unittest.TestCase):
         self._populate(ws)
         app_dir = ws.applications_dir / "demo-app"
         app_dir.mkdir()
-        (app_dir / "resume.md").write_text("# 林舟\n", encoding="utf-8")
+        (app_dir / "resume.md").write_text("# 张三\n", encoding="utf-8")
         (ws.applications_dir / "empty-dir").mkdir()
         (ws.root / ".git").mkdir()
         (ws.root / ".git" / "config").write_text("secret", encoding="utf-8")
@@ -1862,7 +1805,7 @@ class ProjectLifecycleTests(unittest.TestCase):
         self.assertFalse((dest / "link.txt").exists())
         self.assertEqual(
             (dest / "applications" / "demo-app" / "resume.md").read_text(encoding="utf-8"),
-            "# 林舟\n",
+            "# 张三\n",
         )
         restored = discover_workspace(dest)
         self.assertEqual(restored.workspace_name, "travel")
@@ -1871,7 +1814,7 @@ class ProjectLifecycleTests(unittest.TestCase):
         projects, perrors, _ = load_projects(restored, me)
         self.assertEqual((errors, perrors), ([], []))
         self.assertEqual(len(projects), 3)
-        self.assertEqual(me["basics"]["name"], "林舟")
+        self.assertEqual(me["basics"]["name"], "张三")
         # 解包后的工程可以直接继续操作
         os.chdir(dest)
         rc, out, err = run_cli(["list", "--json"])
@@ -2037,34 +1980,34 @@ class ResumeImportTests(unittest.TestCase):
 
     def test_validate_imported_resume(self):
         out = validate_imported_resume(SAMPLE_IMPORTED)
-        self.assertEqual(out["me"]["basics"]["name"], "林舟")
+        self.assertEqual(out["me"]["basics"]["name"], "张三")
         self.assertEqual(len(out["me"]["experiences"]), 2)
-        self.assertEqual([p["id"] for p in out["projects"]], ["alpha-scheduler", "oss-proxy"])
+        self.assertEqual([p["id"] for p in out["projects"]], ["acme-order-query", "go-ratelimit"])
         out2 = validate_imported_resume(SAMPLE_IMPORTED)
         self.assertEqual(out2["projects"][0]["actions"][1]["ownership"], "participated")
-        self.assertEqual(out2["projects"][1]["period"], {"start": "2025-01", "end": "present"})
+        self.assertEqual(out2["projects"][1]["period"], {"start": "2024-03", "end": "present"})
 
     def test_validate_imported_resume_coerces_aliases_and_period_strings(self):
         raw = copy.deepcopy(SAMPLE_IMPORTED)
-        raw["me"]["experiences"][0]["period"] = "2024.07 - 至今"
-        raw["me"]["experiences"][1]["period"] = "2020年2月 – 2024年6月"
+        raw["me"]["experiences"][0]["period"] = "2023.07 - 至今"
+        raw["me"]["experiences"][1]["period"] = "2021年7月 – 2023年6月"
         raw["projects"][0]["kind"] = "工作项目"
         raw["projects"][0]["ownership"] = "主导"
-        raw["projects"][0]["period"] = "2024.07–至今"
-        raw["projects"][0]["actions"][0] = {"text": "以自研调度器替代 K8s 默认调度", "ownership": "负责"}
+        raw["projects"][0]["period"] = "2023.07–至今"
+        raw["projects"][0]["actions"][0] = {"text": "使用 Redis 多级缓存与字段裁剪重构订单查询服务", "ownership": "负责"}
         raw["projects"][1]["kind"] = "个人项目"
         raw["projects"][1]["ownership"] = "负责"
-        raw["projects"][1]["period"] = "2025/1 - 至今"
+        raw["projects"][1]["period"] = "2024/3 - 至今"
         out = validate_imported_resume(raw)
-        self.assertEqual(out["me"]["experiences"][0]["period"], {"start": "2024-07", "end": "present"})
-        self.assertEqual(out["me"]["experiences"][1]["period"], {"start": "2020-02", "end": "2024-06"})
+        self.assertEqual(out["me"]["experiences"][0]["period"], {"start": "2023-07", "end": "present"})
+        self.assertEqual(out["me"]["experiences"][1]["period"], {"start": "2021-07", "end": "2023-06"})
         self.assertEqual(out["projects"][0]["kind"], "work")
         self.assertEqual(out["projects"][0]["ownership"], "led")
-        self.assertEqual(out["projects"][0]["period"], {"start": "2024-07", "end": "present"})
+        self.assertEqual(out["projects"][0]["period"], {"start": "2023-07", "end": "present"})
         self.assertEqual(out["projects"][0]["actions"][0]["ownership"], "owned")
         self.assertEqual(out["projects"][1]["kind"], "personal")
         self.assertEqual(out["projects"][1]["ownership"], "owned")
-        self.assertEqual(out["projects"][1]["period"], {"start": "2025-01", "end": "present"})
+        self.assertEqual(out["projects"][1]["period"], {"start": "2024-03", "end": "present"})
 
     def test_validate_imported_resume_allows_missing_personal_period_with_warning(self):
         raw = copy.deepcopy(SAMPLE_IMPORTED)
@@ -2089,7 +2032,7 @@ class ResumeImportTests(unittest.TestCase):
             validate_imported_resume(raw)
         self.assertIn("ghost", str(ctx.exception))
         raw = copy.deepcopy(SAMPLE_IMPORTED)
-        raw["projects"][1]["id"] = "alpha-scheduler"
+        raw["projects"][1]["id"] = "acme-order-query"
         with self.assertRaises(ValueError) as ctx:
             validate_imported_resume(raw)
         self.assertIn("id 重复", str(ctx.exception))
@@ -2104,7 +2047,7 @@ class ResumeImportTests(unittest.TestCase):
         current_me, errors, _ = load_me(self.ws, allow_missing=True)
         self.assertTrue(errors)
         merged_me, merged_projects, stats = merge_profiles(current_me, [], imported["me"], imported["projects"])
-        self.assertEqual(merged_me["basics"]["name"], "林舟")
+        self.assertEqual(merged_me["basics"]["name"], "张三")
         self.assertEqual(len(merged_me["experiences"]), 2)
         self.assertEqual(len(merged_projects), 2)
         self.assertEqual(stats["projects_added"], 2)
@@ -2121,13 +2064,13 @@ class ResumeImportTests(unittest.TestCase):
         current_me["basics"]["subtitle"] = "已有定位"
         current_me["basics"]["contacts"] = ["已有联系方式"]
         current_me["skills"].append({"group": "现有分组", "items": ["已有技能"]})
-        current_me["experiences"] = [e for e in current_me["experiences"] if e["id"] != "beta"]
-        current_projects = sample_projects()[:1]  # 已有 alpha-scheduler
+        current_me["experiences"] = [e for e in current_me["experiences"] if e["id"] != "internet"]
+        current_projects = sample_projects()[:1]  # 已有 acme-order-query
 
         imported = copy.deepcopy(SAMPLE_IMPORTED)
         imported["me"]["basics"]["name"] = "不应覆盖的姓名"
         imported["me"]["basics"]["subtitle"] = "来自 PDF 的定位"
-        imported["me"]["basics"]["contacts"] = ["lin@example.com", "138-0000-0000"]
+        imported["me"]["basics"]["contacts"] = ["zhangsan@example.com", "138-0000-0000"]
         imported["me"]["skills"].append({"group": "现有分组", "items": ["新增技能"]})
         imported["me"]["skills"].append({"group": "云原生", "items": ["Helm"]})
         imported["me"]["honors"].append("新荣誉")
@@ -2136,7 +2079,7 @@ class ResumeImportTests(unittest.TestCase):
                 "id": "new-project",
                 "name": "新项目",
                 "kind": "work",
-                "experience": "alpha",
+                "experience": "acme",
                 "ownership": "core",
                 "summary": "新增的工作项目。",
                 "actions": ["完成一项新工作"],
@@ -2150,22 +2093,22 @@ class ResumeImportTests(unittest.TestCase):
         merged_me, merged_projects, stats = merge_profiles(
             current_me, current_projects, imported_norm["me"], imported_norm["projects"]
         )
-        self.assertEqual(merged_me["basics"]["name"], "林舟")  # 已有非空字段不被覆盖
+        self.assertEqual(merged_me["basics"]["name"], "张三")  # 已有非空字段不被覆盖
         self.assertEqual(merged_me["basics"]["subtitle"], "已有定位")
         self.assertIn("已有联系方式", merged_me["basics"]["contacts"])
-        self.assertIn("lin@example.com", merged_me["basics"]["contacts"])
+        self.assertIn("zhangsan@example.com", merged_me["basics"]["contacts"])
         self.assertEqual(stats["basics_filled"], 0)
-        self.assertEqual(stats["experiences_added"], 1)  # beta
-        self.assertEqual(stats["experiences_skipped"], 1)  # alpha 保留已有
-        self.assertEqual(stats["projects_skipped"], 1)  # alpha-scheduler 已存在
-        self.assertEqual(stats["projects_added"], 2)  # oss-proxy + new-project
+        self.assertEqual(stats["experiences_added"], 1)  # internet
+        self.assertEqual(stats["experiences_skipped"], 1)  # acme 保留已有
+        self.assertEqual(stats["projects_skipped"], 1)  # acme-order-query 已存在
+        self.assertEqual(stats["projects_added"], 2)  # go-ratelimit + new-project
         self.assertIn("new-project", [p["id"] for p in merged_projects])
         skill_map = {g["group"]: g["items"] for g in merged_me["skills"]}
         self.assertEqual(skill_map["现有分组"], ["已有技能", "新增技能"])
         self.assertEqual(skill_map["云原生"], ["Helm"])
-        self.assertEqual(skill_map["语言"], ["Python", "Go"])
+        self.assertEqual(skill_map["语言"], ["Go", "Python", "SQL"])
         self.assertIn("新荣誉", merged_me["honors"])
-        self.assertIn("最佳新人奖", merged_me["honors"])
+        self.assertIn("某大学奖学金 2 次", merged_me["honors"])
         self.assertEqual(stats["skills_added"], 2)  # 现有分组里的“新增技能” + 新分组“云原生”里的 Helm
         self.assertEqual(stats["honors_added"], 1)
 
@@ -2269,7 +2212,7 @@ class ImportCliTests(unittest.TestCase):
 
     def _run_import(self, argv):
         with patch("mdresume.tailor.cli.LLMClient", lambda config: self.fake):
-            with patch("mdresume.tailor.cli.extract_pdf_text", return_value="林舟 的简历文本"):
+            with patch("mdresume.tailor.cli.extract_pdf_text", return_value="张三 的简历文本"):
                 return run_cli(argv)
 
     def test_import_into_fresh_workspace(self):
@@ -2277,21 +2220,21 @@ class ImportCliTests(unittest.TestCase):
         self.assertEqual(rc, 0, err)
         self.assertIn("已从简历 PDF 提取", out)
         self.assertIn("提取结果预览：合并进当前工程", out)
-        self.assertIn("alpha-scheduler", out)
+        self.assertIn("acme-order-query", out)
         self.assertIn("已写入个人资料", out)
         self.assertEqual(len(self.fake.calls), 1)
         self.assertIn("简历信息提取助手", self.fake.calls[0]["system"])
-        self.assertIn("林舟 的简历文本", self.fake.calls[0]["user"])
+        self.assertIn("张三 的简历文本", self.fake.calls[0]["user"])
         # 备份了空模板
         backups = list(self.ws.root.glob("me.yaml.bak-*"))
         self.assertEqual(len(backups), 1)
         rc, out, err = run_cli(["check"])
         self.assertEqual(rc, 0, out)
         rc, out, err = run_cli(["list", "--json"])
-        self.assertEqual([p["id"] for p in json.loads(out)], ["alpha-scheduler", "oss-proxy"])
+        self.assertEqual([p["id"] for p in json.loads(out)], ["acme-order-query", "go-ratelimit"])
         me, errors, _ = load_me(discover_workspace(self.ws.root))
         self.assertEqual(errors, [])
-        self.assertEqual(me["basics"]["name"], "林舟")
+        self.assertEqual(me["basics"]["name"], "张三")
 
     def test_import_requires_yes_in_noninteractive(self):
         rc, out, err = self._run_import(["import", "resume.pdf"])
@@ -2325,10 +2268,10 @@ class ImportCliTests(unittest.TestCase):
         self.assertIn("已备份原文件", out)
         self.assertGreater(len(list(self.ws.root.glob("me.yaml.bak-*"))), backups_before)
         me, errors, _ = load_me(self.ws)
-        self.assertEqual(me["basics"]["name"], "林舟")
+        self.assertEqual(me["basics"]["name"], "张三")
         rc, out, err = run_cli(["list", "--json"])
         ids = [p["id"] for p in json.loads(out)]
-        self.assertEqual(ids, ["alpha-scheduler", "oss-proxy"])
+        self.assertEqual(ids, ["acme-order-query", "go-ratelimit"])
 
     def test_import_merge_keeps_existing_name_and_adds_new_project(self):
         rc, out, err = self._run_import(["import", "resume.pdf", "--yes"])
@@ -2342,7 +2285,7 @@ class ImportCliTests(unittest.TestCase):
                 "id": "new-imported",
                 "name": "新导入项目",
                 "kind": "work",
-                "experience": "alpha",
+                "experience": "acme",
                 "ownership": "core",
                 "summary": "新增导入的项目。",
                 "actions": ["新增一条真实动作"],
@@ -2379,7 +2322,7 @@ class ImportCliTests(unittest.TestCase):
 
     def test_import_refuses_merge_when_existing_project_invalid(self):
         # 写入一个校验失败的 projects.yaml，确认默认合并前会拒绝
-        self.ws.me_path.write_text("basics:\n  name: 林舟\n", encoding="utf-8")
+        self.ws.me_path.write_text("basics:\n  name: 张三\n", encoding="utf-8")
         self.ws.projects_path.write_text(
             "projects:\n  - id: bad\n    name: x\n    kind: work\n    experience: ghost\n    summary: s\n    actions: [a]\n",
             encoding="utf-8",

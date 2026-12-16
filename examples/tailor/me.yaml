@@ -1,60 +1,51 @@
-# 虚构示例：个人资料、教育背景、工作经历、技能与荣誉
+# 虚构示例：个人资料、教育背景、工作经历、技能与荣誉（全部为占位内容）
 # 项目卡在同目录的 projects.yaml 中，通过 experience 字段引用这里的经历 id。
 basics:
-  name: 林舟
-  subtitle: 北京 · 平台工程 / 算力调度
+  name: 张三
+  subtitle: 上海 · 后端开发工程师
   contacts:
     - "138-0000-0000"
-    - lin.zhou@example.com
+    - zhangsan@example.com
     - text: GitHub
-      url: https://github.com/example
+      url: https://github.com/zhangsan
 
 education:
-  - school: 示例大学
-    location: 北京
-    degree: 计算机科学硕士
-    period: 2017–2019
+  - school: 某大学
+    location: 上海
+    degree: 计算机科学与技术 · 本科
+    period: 2017.09 – 2021.06
 
 experiences:
-  - id: alpha
-    company: 甲公司
-    unit: 算力平台
-    role: 高级工程师
-    location: 北京
-    period: { start: "2024-07", end: present }
-    overview:
-      - 负责算力池规划与调度，服务千卡级 GPU 池。
-    metrics:
-      - label: 日任务吞吐
-        value: 50 万 → 500 万
-        scope: 仿真平台
-
-  - id: beta
-    company: 乙公司
-    role: 软件工程师
+  - id: acme
+    company: 某科技有限公司
+    unit: 订单与履约
+    role: 高级后端开发工程师
     location: 上海
-    period: { start: "2020-02", end: "2024-06" }
+    period: { start: "2023-07", end: present }
     overview:
-      - 参与仿真调度系统建设，支撑高并发短任务。
+      - 负责订单与履约域核心服务，团队 6 人。
+      - 推动容器化与 CI 流水线改造，发布耗时 25 分钟→6 分钟。
+    metrics: []
+
+  - id: internet
+    company: 某互联网公司
+    role: 后端开发工程师
+    location: 上海
+    period: { start: "2021-07", end: "2023-06" }
+    overview:
+      - 负责营销活动与用户增长相关服务。
     metrics: []
 
 skills:
-  - group: 语言与框架
-    items:
-      - Python
-      - FastAPI
-      - React
-      - Go
-  - group: 平台与云原生
-    items:
-      - Kubernetes
-      - Prometheus
-      - Grafana
-      - GitLab CI
-  - group: 数据与中间件
-    items:
-      - Redis
-      - Kafka
+  - group: 语言
+    items: [Go（主力）, Python, SQL, TypeScript（了解）]
+  - group: 后端
+    items: [Gin, gRPC, 微服务, 分布式事务（最终一致性）]
+  - group: 存储
+    items: [MySQL（索引优化、分库分表）, Redis, Kafka, Elasticsearch]
+  - group: 运维
+    items: [Docker, Kubernetes, Linux, Prometheus + Grafana, GitLab CI]
 
 honors:
-  - 最佳新人奖
+  - 某大学奖学金 2 次
+  - CET-6

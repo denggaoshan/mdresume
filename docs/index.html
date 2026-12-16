@@ -93,12 +93,12 @@
               <span class="audit-file">applications/</span>
             </div>
             <div class="audit-row">
-              <span>JD A · 平台调度方向</span>
-              <span class="chip ok">强调调度 / K8s</span>
+              <span>JD A · 高并发后端方向</span>
+              <span class="chip ok">强调订单 / Redis</span>
             </div>
             <div class="audit-row">
-              <span>JD B · Agent 方向</span>
-              <span class="chip ok">强调 Agent / MCP</span>
+              <span>JD B · 平台与可观测性方向</span>
+              <span class="chip ok">强调监控 / 开源</span>
             </div>
             <div class="audit-row">
               <span>同一份项目库，不同简历</span>
@@ -346,7 +346,7 @@ mdresume resume.md --theme mono -o out/cv.pdf</code></pre>
                 <div class="adv-file adv-file-main">
                   <code>projects.yaml</code><span>项目库：每张卡片只记录事实</span>
                   <div class="adv-cards">
-                    <span>自研调度器</span><span>SimQuota</span><span>SimAIOps</span><span>SimMonitor</span><span>模型推理</span><span>…</span>
+                    <span>订单查询服务</span><span>秒杀系统</span><span>Kafka 履约链路</span><span>Prometheus 告警</span><span>go-ratelimit</span><span>…</span>
                   </div>
                 </div>
                 <div class="adv-hint">工程可以用 <code>mdresume pack</code> 整体打包带走，换电脑 <code>unpack</code> 即可继续。</div>
@@ -361,15 +361,15 @@ mdresume resume.md --theme mono -o out/cv.pdf</code></pre>
               <div class="adv-jd-row">
                 <div class="adv-jd-label">
                   <span class="adv-jd-tag">JD A</span>
-                  <strong>平台 / 调度方向</strong>
-                  <small>从同一项目库里选中「自研调度器、配额、算力池」</small>
+                  <strong>高并发后端 / 订单系统方向</strong>
+                  <small>从同一项目库里选中「订单查询、秒杀系统、Kafka 履约链路」</small>
                 </div>
                 <div class="adv-resume-card">
                   <div class="mini-resume-head"><code>applications/…/resume.pdf</code><span class="chip ok">审计通过</span></div>
                   <ul>
-                    <li class="hot">自研调度器：替代 K8s 默认调度，接管排队与资源隔离</li>
-                    <li>异构算力池统一调度，服务千卡级 GPU 池</li>
-                    <li>SimQuota：多层级配额与实时扣减一致性</li>
+                    <li class="hot">订单查询服务：Redis 多级缓存 + 字段裁剪，P99 从 820ms 降至 180ms</li>
+                    <li>秒杀系统：Redis Lua 扣减 + 消息队列削峰，支撑 12 万 QPS</li>
+                    <li>Kafka 异步履约链路：峰值吞吐提升 2.3 倍，故障恢复缩短到分钟级</li>
                   </ul>
                 </div>
               </div>
@@ -377,15 +377,15 @@ mdresume resume.md --theme mono -o out/cv.pdf</code></pre>
               <div class="adv-jd-row">
                 <div class="adv-jd-label">
                   <span class="adv-jd-tag adv-jd-tag-b">JD B</span>
-                  <strong>AI Agent / 全栈方向</strong>
-                  <small>同一批项目，换选「SimAIOps、SimQuota、模型推理」</small>
+                  <strong>平台 / 可观测性与开源方向</strong>
+                  <small>同一批项目，换选「Prometheus 告警、go-ratelimit、容器化 CI」</small>
                 </div>
                 <div class="adv-resume-card">
                   <div class="mini-resume-head"><code>applications/…/resume.pdf</code><span class="chip ok">审计通过</span></div>
                   <ul>
-                    <li class="hot">SimAIOps：飞书运维 Agent，平台知识库 + MCP 工具</li>
-                    <li>SimQuota：Spring Boot + React 全栈配额系统</li>
-                    <li>模型推理：Redis 推理缓存与 CPU / GPU 选型</li>
+                    <li class="hot">核心接口 Prometheus 监控告警，线上问题定位从 40 分钟降至 10 分钟</li>
+                    <li>go-ratelimit：Redis 滑动窗口分布式限流组件，GitHub 300+ Star</li>
+                    <li>容器化与 CI 流水线改造：发布耗时从 25 分钟缩短至 6 分钟</li>
                   </ul>
                 </div>
               </div>
@@ -485,7 +485,7 @@ mdresume audit applications/某岗位-日期   # 重新审计</code></pre>
             <h3>projects.yaml 里的一张卡片</h3>
             <p>每个具体项目/经历条目是一张独立卡片，只记录事实和标签。<code>mdresume add</code> 添加的是项目卡，不是一份简历；生成哪几张、怎么写由 JD 决定。</p>
             <ul class="check-list">
-              <li>例如“自研调度器”“模型推理子系统”“llm-proxy”</li>
+              <li>例如“订单查询服务”“秒杀系统”“go-ratelimit”</li>
               <li>工作项目通过 <code>experience</code> 引用 <code>me.yaml</code> 里的经历 id</li>
               <li>模型按 JD 从项目库中选材、改写，<code>audit</code> 逐条核对来源</li>
               <li>一个工程可以有任意多张项目卡，不维护多份简历</li>
@@ -502,11 +502,11 @@ mdresume audit applications/某岗位-日期   # 重新审计</code></pre>
 ├── projects.yaml                # 项目库（项目卡）
 ├── .gitignore
 └── applications/
-    ├── JD-A平台调度-20261216/
+    ├── JD-A-高并发后端-20261216/
     │   ├── resume.md / resume.pdf
     │   ├── match.md / audit.md
     │   └── ...
-    └── JD-B-Agent方向-20261218/
+    └── JD-B-平台与可观测性-20261218/
         └── ...</code></pre>
             <p class="fine-print"><code>mdresume.json</code> 只记录工程元数据，不包含 API Key。旧的只有 <code>me.yaml</code> / <code>projects.yaml</code> 的目录仍可识别，<code>pack</code> 时会在归档里自动补全元数据。</p>
           </div>
@@ -667,28 +667,27 @@ mdresume info ~/backup/my-resume.zip</code></pre>
             </div>
             <div class="code-wrap">
               <button class="copy-btn" type="button" aria-label="复制代码">复制</button>
-              <pre><code>- id: alpha-scheduler
-  name: 自研调度器
-  kind: work                 # work | personal | academic
-  experience: alpha          # 引用 me.yaml 中的经历 id
-  ownership: led             # led | owned | core | participated
-  summary: 面向仿真的自研任务调度器，替代 K8s 默认调度。
-  background: 默认调度无法满足多优先级、资源组隔离和异构算力的精细化管理需求。
+              <pre><code>- id: go-ratelimit
+  name: go-ratelimit 分布式限流组件
+  kind: personal             # work | personal | academic
+  period: { start: "2024-03", end: present }
+  ownership: owned           # led | owned | core | participated
+  summary: 基于 Redis 滑动窗口的分布式限流组件，提供 Gin 中间件与规则热更新。
   actions:
-    - 以常驻 Pod 加自研调度器替代 K8s 默认调度，接管排队、优先级与资源组隔离
-    - 按场景、模型和预处理需求，将子任务路由到 GPU、CPU 等异构资源池
-    - text: 参与监控大盘与告警规则建设
-      ownership: participated
-  results: [排队吞吐提升]
+    - 基于 Redis 滑动窗口实现分布式限流库
+    - 提供 Gin 中间件与规则热更新
+    - 将单机额外开销控制在 0.3ms 以下
+  results:
+    - 公司 3 个核心服务在用
+    - GitHub 300+ Star
   metrics:
-    - label: 单卡 GPU 计算利用率
-      value: 约 20% → 40%+
-      scope: 千卡级 GPU 池
-  tech: [Kubernetes, GPU, 调度器]
-  themes: [资源调度, 异构算力, 资源隔离]
+    - label: 单机额外开销
+      value: < 0.3ms
+  tech: [Go, Redis, Gin]
+  themes: [分布式限流, 中间件, 开源]
   links: []</code></pre>
             </div>
-            <p class="fine-print">开始时间 / 结束时间：非工作项目有日期时填写 <code>period: {start: "2025-01", end: present}</code>；缺失会给出警告并且简历中不显示时间，但不编造日期。工作项目默认继承所属经历的时间，也可以单独写更窄的项目周期。</p>
+            <p class="fine-print">开始时间 / 结束时间：非工作项目有日期时填写 <code>period</code>（如上面的 <code>{start: "2024-03", end: present}</code>）；缺失会给出警告并且简历中不显示时间，但不编造日期。工作项目默认继承所属经历的时间，也可以单独写更窄的项目周期。</p>
           </div>
 
           <div>
@@ -868,7 +867,7 @@ mdresume connect --fast-model deepseek-chat</code></pre>
           </details>
           <details>
             <summary>工程和项目有什么区别？</summary>
-            <p><strong>工程（workspace）</strong>是顶层目录，承载一个人的全部简历资料，用 <code>mdresume startworkspace</code> 创建、用 <code>pack</code> / <code>unpack</code> 整体迁移；<strong>项目（project）</strong>是工程里 <code>projects.yaml</code> 的一张项目卡，例如“自研调度器”。<code>mdresume add</code> 添加的是项目卡；每次 <code>tailor</code> 只生成一份针对 JD 的简历快照。</p>
+            <p><strong>工程（workspace）</strong>是顶层目录，承载一个人的全部简历资料，用 <code>mdresume startworkspace</code> 创建、用 <code>pack</code> / <code>unpack</code> 整体迁移；<strong>项目（project）</strong>是工程里 <code>projects.yaml</code> 的一张项目卡，例如“订单查询服务”。<code>mdresume add</code> 添加的是项目卡；每次 <code>tailor</code> 只生成一份针对 JD 的简历快照。</p>
           </details>
           <details>
             <summary>怎么把工程迁移到另一台电脑？</summary>

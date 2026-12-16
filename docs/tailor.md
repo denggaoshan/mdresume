@@ -17,7 +17,7 @@ my-resume/                         ← 工程（一个人的简历信息）
 ├── applications/                  # tailor 输出
 └── .gitignore
 
-projects.yaml 里的每一项             ← 项目（项目卡）：如“自研调度器”“SimQuota”
+projects.yaml 里的每一项             ← 项目（项目卡）：如“订单查询服务”“go-ratelimit”
 ```
 
 ## 安装
@@ -247,40 +247,37 @@ mdresume connect --reset     # 删除已保存配置
 
 ```yaml
 basics:
-  name: 林舟
-  subtitle: 北京 · 平台工程
+  name: 张三
+  subtitle: 上海 · 后端开发工程师
   contacts:
     - "138-0000-0000"
-    - lin.zhou@example.com
+    - zhangsan@example.com
     - text: GitHub
-      url: https://github.com/example
+      url: https://github.com/zhangsan
 
 education:
-  - school: 示例大学
-    location: 北京
-    degree: 计算机科学硕士
-    period: 2017–2019
+  - school: 某大学
+    location: 上海
+    degree: 计算机科学与技术 · 本科
+    period: 2017.09 – 2021.06
 
 experiences:
-  - id: alpha
-    company: 甲公司
-    unit: 算力平台          # 可选
-    role: 高级工程师
-    location: 北京          # 可选
-    period: { start: "2024-07", end: present }   # 至今写 present
-    overview:                # 可选：角色级概述，必须是自己确认过的事实
-      - 负责算力池规划与调度，服务千卡级 GPU 池。
-    metrics:                 # 可选
-      - label: 日任务吞吐
-        value: 50 万 → 500 万
-        scope: 仿真平台       # 可选
+  - id: acme
+    company: 某科技有限公司
+    unit: 订单与履约    # 可选
+    role: 高级后端开发工程师
+    location: 上海      # 可选
+    period: { start: "2023-07", end: present }   # 至今写 present
+    overview:           # 可选：角色级概述，必须是自己确认过的事实
+      - 负责订单与履约域核心服务，团队 6 人。
+    metrics: []         # 可选
 
 skills:
-  - group: 平台与云原生
-    items: [Kubernetes, Prometheus, Grafana]
+  - group: 后端与存储
+    items: [Go, Redis, Kafka, MySQL, Prometheus, Grafana]
 
 honors:
-  - 最佳新人奖
+  - 某大学奖学金 2 次
 ```
 
 - 姓名、公司、职位、时间等只在 `me.yaml` 维护一份；工作项目通过 `experience` 引用经历 id。

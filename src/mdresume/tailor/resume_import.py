@@ -192,7 +192,7 @@ IMPORT_SCHEMA = {
         "education": [{"school": "学校", "location": "地点", "degree": "学位 / 专业", "period": "原文时间表述，如 2017–2019"}],
         "experiences": [
             {
-                "id": "nio",
+                "id": "acme",
                 "company": "公司",
                 "unit": "部门 / 平台（可选）",
                 "role": "职位",
@@ -207,10 +207,10 @@ IMPORT_SCHEMA = {
     },
     "projects": [
         {
-            "id": "nio-scheduler",
+            "id": "acme-order-query",
             "name": "项目名",
             "kind": "work",
-            "experience": "nio",
+            "experience": "acme",
             "ownership": "core",
             "summary": "一句话说明项目是什么",
             "background": "背景（没有就省略）",
@@ -234,12 +234,12 @@ def imported_resume_prompt(resume_text: str) -> tuple[str, str]:
         "1. 文本来自 PDF，换行和顺序可能被版面打乱（例如公司、职位、时间在同一行，或左右分栏）；请先还原基本信息、教育背景、工作经历、项目经历、技能、荣誉等板块，忽略页眉页脚和页码。\n"
         "2. me.basics.name 必须提取；subtitle 可以是地点、身份或一句话定位；contacts 只放文本中出现的电话、邮箱、链接等，手机和邮箱用字符串，带文字的 URL 用 {text, url}，url 必须以 http:// 或 https:// 开头，不得编造链接。\n"
         "3. education[].period 用原文时间表述（如 2017–2019），不要改写成 period 对象。\n"
-        "4. experiences：每段工作经历一个对象。id 用英文小写字母/数字/短横线，优先从公司名或品牌名派生（如 nio、didi；无法派生则 exp-1、exp-2），必须唯一。"
+        "4. experiences：每段工作经历一个对象。id 用英文小写字母/数字/短横线，优先从公司名或品牌名派生（如 acme、internet；无法派生则 exp-1、exp-2），必须唯一。"
         "period 必须是 {start, end}，格式 YYYY-MM 或 YYYY，至今写 present；原文只有年份就不要编造月份。company、role 必填；unit、location 只在原文有时填写。"
         "overview 放角色级概述（不是某个具体项目的内容）；metrics 放角色级指标；归不到单个项目的数字留在 overview 文字里也可以。\n"
         "5. skills：按原文的技能分组和原始表述提取；保留“熟练 / 熟悉 / 了解”等限定词，不要改写成更弱的词；组名没有就按内容起简洁分组名。\n"
         "6. projects：\n"
-        "   - 工作经历下的每个带标题的项目/条目（例如“自研调度器：……”“模型推理子系统：……”）整理成一张独立项目卡；如果某段经历只有整段没有分条，就按主题拆成 1–3 张卡，不要漏掉内容。"
+        "   - 工作经历下的每个带标题的项目/条目（例如“订单查询服务：……”“秒杀系统：……”）整理成一张独立项目卡；如果某段经历只有整段没有分条，就按主题拆成 1–3 张卡，不要漏掉内容。"
         "独立的“项目经历”板块按原文整理成项目卡（kind 用 personal 或 academic；不要填 experience）。\n"
         "   - work 项目必须通过 experience 字段引用上面 experiences 中某个 id；非工作项目不要填 experience。"
         "period 只在原文给出项目时间时填写（非工作项目有日期时填写 {start, end}；没有日期就省略，绝不编造）。\n"

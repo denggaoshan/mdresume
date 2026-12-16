@@ -309,7 +309,7 @@ EXTRACT_SCHEMA = {
         "period": {"start": "YYYY-MM", "end": "YYYY-MM 或 present"},
     },
     "project": {
-        "id": "英文小写短横线 id，如 nio-scheduler",
+        "id": "英文小写短横线 id，如 acme-order-query",
         "name": "项目名",
         "kind": "work | personal | academic",
         "ownership": "led | owned | core | participated",
@@ -341,6 +341,7 @@ def extract_project_prompt(notes: str, me: dict[str, Any], projects: list[dict[s
         _COMMON_RULES
         + "\n你的任务是把用户粘贴的项目笔记整理成一张项目卡草稿。只整理笔记里明确写出的内容，"
         "不要补数字、补技术、补职责；笔记没写的可选字段留空或省略。ownership 不明确时默认 core；"
+        "例如从“订单查询服务”笔记整理成 acme-order-query 这样的项目卡；"
         "动作和结果拆成原子短句，各自一行。已使用过的 id 不能再用。notes 如果是工作项目，优先匹配已有的 "
         "experience_id；如果明显是新的公司/经历，则填写 new_experience。日期统一写成 YYYY-MM（或 YYYY）；"
         "非工作项目有日期才填 period，没有就省略，不要编造。只输出 JSON。"

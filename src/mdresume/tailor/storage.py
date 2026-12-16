@@ -49,7 +49,7 @@ education: []
   #   period: 2017–2019
 
 experiences: []
-  # - id: nio
+  # - id: acme
   #   company: 某公司
   #   unit: 某部门 / 某平台
   #   role: 高级工程师
