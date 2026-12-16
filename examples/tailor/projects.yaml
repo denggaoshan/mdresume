@@ -1,0 +1,55 @@
+# 虚构示例：项目库（全部内容均为占位示例）
+# 字段说明见 docs/tailor.md；可用 `mdresume add` 添加，或直接按此格式编辑。
+projects:
+  - id: alpha-scheduler
+    name: 自研调度器
+    kind: work
+    experience: alpha
+    ownership: led
+    summary: 面向仿真的自研任务调度器，替代 K8s 默认调度。
+    background: 默认调度无法满足多优先级、资源组隔离和异构算力的精细化管理需求。
+    actions:
+      - 以常驻 Pod 加自研调度器替代 K8s 默认调度，接管排队、优先级与资源组隔离
+      - 按场景、模型和预处理需求，将子任务路由到 GPU、CPU 等异构资源池
+      - 按缓存亲和性调度场景，减少重复预处理
+      - text: 参与监控大盘与告警规则建设
+        ownership: participated
+    results:
+      - 排队吞吐提升
+    metrics: []
+    tech: [Kubernetes, GPU, 调度器]
+    themes: [资源调度, 异构算力, 资源隔离]
+
+  - id: beta-inference
+    name: 模型推理子系统
+    kind: work
+    experience: beta
+    ownership: core
+    summary: 仿真平台的共享模型推理与缓存子系统。
+    background: ""
+    actions:
+      - 使用 Redis 推理缓存，按模型性能与精度需求选择 CPU 或 GPU
+      - 将推理耗时与缓存命中指标经 Kafka 写入 Hive
+    results: []
+    metrics: []
+    tech: [Redis, Kafka, C++, Hive]
+    themes: [模型推理, 缓存]
+
+  - id: oss-llm-proxy
+    name: llm-proxy
+    kind: personal
+    ownership: owned
+    period: { start: "2025-01", end: present }
+    summary: 面向本地模型的 OpenAI 兼容代理。
+    background: ""
+    actions:
+      - 实现 OpenAI 兼容接口与流式响应转发
+      - 增加按模型的路由、超时与重试策略
+    results:
+      - GitHub 300 stars
+    metrics: []
+    tech: [Python, FastAPI]
+    themes: [LLM 网关, 流式转发]
+    links:
+      - label: GitHub
+        url: https://github.com/example/llm-proxy

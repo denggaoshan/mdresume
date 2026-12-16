@@ -1,0 +1,60 @@
+# 虚构示例：个人资料、教育背景、工作经历、技能与荣誉
+# 项目卡在同目录的 projects.yaml 中，通过 experience 字段引用这里的经历 id。
+basics:
+  name: 林舟
+  subtitle: 北京 · 平台工程 / 算力调度
+  contacts:
+    - "138-0000-0000"
+    - lin.zhou@example.com
+    - text: GitHub
+      url: https://github.com/example
+
+education:
+  - school: 示例大学
+    location: 北京
+    degree: 计算机科学硕士
+    period: 2017–2019
+
+experiences:
+  - id: alpha
+    company: 甲公司
+    unit: 算力平台
+    role: 高级工程师
+    location: 北京
+    period: { start: "2024-07", end: present }
+    overview:
+      - 负责算力池规划与调度，服务千卡级 GPU 池。
+    metrics:
+      - label: 日任务吞吐
+        value: 50 万 → 500 万
+        scope: 仿真平台
+
+  - id: beta
+    company: 乙公司
+    role: 软件工程师
+    location: 上海
+    period: { start: "2020-02", end: "2024-06" }
+    overview:
+      - 参与仿真调度系统建设，支撑高并发短任务。
+    metrics: []
+
+skills:
+  - group: 语言与框架
+    items:
+      - Python
+      - FastAPI
+      - React
+      - Go
+  - group: 平台与云原生
+    items:
+      - Kubernetes
+      - Prometheus
+      - Grafana
+      - GitLab CI
+  - group: 数据与中间件
+    items:
+      - Redis
+      - Kafka
+
+honors:
+  - 最佳新人奖

@@ -257,7 +257,7 @@ class GenerateTests(unittest.TestCase):
         self.assertTrue((self.dir / "m.html").is_file())
 
     def test_package_metadata(self):
-        self.assertEqual(mdresume.__version__, "0.1.0")
+        self.assertEqual(mdresume.__version__, "0.2.0")
         self.assertIn("generate", mdresume.__all__)
         self.assertIn("THEMES", mdresume.__all__)
 

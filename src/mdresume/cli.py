@@ -19,13 +19,23 @@ EPILOG = """示例：
   mdresume resume.md --theme mono        使用黑白朴素风格
   mdresume resume.md --css my.css        追加自定义样式
   mdresume init my-resume.md             生成一份可编辑的模板
+
+定制简历（需安装可选依赖：pip install "mdresume-pdf[tailor]"）：
+  mdresume connect                       配置 OpenAI 兼容的模型接口
+  mdresume add                           交互添加项目（或从笔记提取项目卡）
+  mdresume list / edit / remove / check  管理并校验项目库与个人资料
+  mdresume match jd.txt                  只分析 JD、匹配项目和缺口
+  mdresume tailor jd.txt                 生成针对性简历、PDF 与审计报告
+  mdresume audit applications/<目录>      重新审计生成结果
 """
+
+TAILOR_COMMANDS = frozenset({"connect", "add", "list", "edit", "remove", "check", "match", "tailor", "audit"})
 
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="mdresume",
-        description="把 Markdown 简历一键渲染成 A4 PDF（优先用本机 Chrome/Chromium/Edge，其次 WeasyPrint）。",
+        description="把 Markdown 简历一键渲染成 A4 PDF；另提供可选的 JD 匹配与针对性简历生成命令（connect / add / tailor 等）。",
         epilog=EPILOG,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -81,6 +91,19 @@ def main(argv: list[str] | None = None) -> int:
 
     if args_list and args_list[0] == "init":
         return _cmd_init(args_list[1:])
+
+    if args_list and args_list[0] in TAILOR_COMMANDS:
+        try:
+            from .tailor.cli import dispatch
+        except ModuleNotFoundError as exc:
+            if exc.name == "yaml":
+                print(
+                    '错误：定制简历命令需要可选依赖 PyYAML，请先执行  pip install "mdresume-pdf[tailor]"',
+                    file=sys.stderr,
+                )
+                return 1
+            raise
+        return dispatch(args_list[0], args_list[1:])
 
     parser = build_parser()
     args = parser.parse_args(args_list)
