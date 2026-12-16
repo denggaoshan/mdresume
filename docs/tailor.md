@@ -203,6 +203,7 @@ mdresume connect --reset     # 删除已保存配置
 - 配置文件：`~/.config/mdresume/config.json`（权限 600；可用 `MDRESUME_CONFIG_DIR` 改目录）
 - 交互输入 API Key 时不回显；本地模型可留空
 - `--fast-model` 可选：JD 分析、匹配、语义核查优先使用这个较便宜的模型；改写、导入和笔记提取使用默认模型
+- 网络临时错误（分块响应中断 `IncompleteRead`、连接重置、超时、HTTP 408/429/5xx、响应体不是合法 JSON）最多尝试 3 次；仍失败时给出可读错误而不是抛出 Python 堆栈
 - 环境变量优先级高于配置文件：
 
 | 环境变量 | 说明 |

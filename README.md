@@ -311,7 +311,7 @@ python3 -m http.server 8000 -d docs
 仓库通过 GitHub Actions + PyPI Trusted Publishing 发布，无需在仓库保存 API token：
 
 1. 在 PyPI 账号中为该项目配置 Trusted Publisher（工作流文件 `publish.yml`，环境名 `pypi`）。
-2. 在 GitHub 上创建 Release（例如 tag `v0.2.0`）并发布，`publish.yml` 会自动构建并上传到 PyPI。
+2. 在 GitHub 上创建 Release（例如 tag `v0.2.1`）并发布，`publish.yml` 会自动构建并上传到 PyPI。
 
 也可以手动上传本地构建产物：
 

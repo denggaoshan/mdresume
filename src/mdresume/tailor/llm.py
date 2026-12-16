@@ -6,8 +6,10 @@
 
 from __future__ import annotations
 
+import http.client
 import json
 import re
+import socket
 import time
 import urllib.error
 import urllib.request
@@ -17,6 +19,9 @@ from ..errors import MdResumeError
 from .config import LLMConfig
 
 Validator = Callable[[Any], Any]
+
+# 网络抖动、分块响应中断、429/5xx 等情况最多尝试 3 次（首次 + 2 次重试）
+HTTP_ATTEMPTS = 3
 
 
 class LLMError(MdResumeError):
@@ -74,10 +79,35 @@ def _extract_content(payload: Any) -> str:
     raise LLMError("模型接口返回格式异常：缺少 message.content")
 
 
+def _http_error_detail(exc: urllib.error.HTTPError) -> str:
+    """尽量从 HTTP 错误响应中读出可读信息；读取失败时返回空串。"""
+    try:
+        raw_error = exc.read().decode("utf-8", errors="replace")
+    except Exception:
+        return ""
+    try:
+        parsed = json.loads(raw_error)
+        if isinstance(parsed, dict):
+            err = parsed.get("error")
+            if isinstance(err, dict):
+                return str(err.get("message") or "")
+            if isinstance(err, str):
+                return err
+            return str(parsed.get("message") or "")
+    except json.JSONDecodeError:
+        return raw_error.strip().replace("\n", " ")[:200]
+    return ""
+
+
 class LLMClient:
     def __init__(self, config: LLMConfig, *, retry_delay: float = 1.5):
         self.config = config
         self.retry_delay = retry_delay
+
+    def _pause_before_retry(self, attempt: int) -> None:
+        delay = self.retry_delay * (attempt + 1)
+        if delay > 0:
+            time.sleep(delay)
 
     def chat(
         self,
@@ -87,7 +117,11 @@ class LLMClient:
         model: str | None = None,
         history: list[dict[str, str]] | None = None,
     ) -> str:
-        """发一次 chat/completions 请求，返回助手文本。429/5xx 自动重试一次。"""
+        """发送 chat/completions 请求，返回助手文本。
+
+        对分块响应中断（http.client.IncompleteRead）、连接重置、超时、HTTP 408/429/5xx
+        以及响应体不是合法 JSON 等临时性问题自动重试（最多尝试 HTTP_ATTEMPTS 次）。
+        """
         messages = [{"role": "system", "content": system}]
         if history:
             messages.extend(history)
@@ -101,53 +135,79 @@ class LLMClient:
         headers = {
             "Content-Type": "application/json",
             "Accept": "application/json",
+            # 要求不压缩、短连接：减少代理/服务端分块传输导致的 IncompleteRead 等问题
+            "Accept-Encoding": "identity",
+            "Connection": "close",
             "User-Agent": "mdresume-tailor",
         }
         if self.config.api_key:
             headers["Authorization"] = f"Bearer {self.config.api_key}"
         url = self.config.endpoint()
 
-        last_error: LLMError | None = None
-        for attempt in range(2):
+        for attempt in range(HTTP_ATTEMPTS):
             request = urllib.request.Request(url, data=data, headers=headers, method="POST")
             try:
                 with urllib.request.urlopen(request, timeout=self.config.timeout) as response:
-                    raw = response.read().decode("utf-8", errors="replace")
-                try:
-                    payload = json.loads(raw)
-                except json.JSONDecodeError as exc:
-                    snippet = raw.strip().replace("\n", " ")[:160]
-                    raise LLMError(f"模型接口返回的不是 JSON：{snippet}") from exc
-                return _extract_content(payload)
+                    raw_bytes = response.read()
             except urllib.error.HTTPError as exc:
-                detail = ""
-                try:
-                    raw_error = exc.read().decode("utf-8", errors="replace")
-                    try:
-                        parsed = json.loads(raw_error)
-                        if isinstance(parsed, dict):
-                            err = parsed.get("error")
-                            if isinstance(err, dict):
-                                detail = str(err.get("message") or "")
-                            elif isinstance(err, str):
-                                detail = err
-                            detail = detail or str(parsed.get("message") or "")
-                    except json.JSONDecodeError:
-                        detail = raw_error.strip().replace("\n", " ")[:200]
-                except OSError:
-                    pass
-                last_error = LLMError(f"模型接口返回 HTTP {exc.code}：{detail or exc.reason}")
-                if attempt == 0 and (exc.code == 429 or 500 <= exc.code < 600):
-                    time.sleep(self.retry_delay)
+                detail = _http_error_detail(exc)
+                error = LLMError(f"模型接口返回 HTTP {exc.code}：{detail or exc.reason}")
+                retryable = exc.code in (408, 425, 429) or 500 <= exc.code < 600
+                if retryable and attempt + 1 < HTTP_ATTEMPTS:
+                    self._pause_before_retry(attempt)
                     continue
-                raise last_error from exc
+                raise error from exc
+            except http.client.IncompleteRead as exc:
+                received = len(exc.partial or b"")
+                error = LLMError(
+                    f"模型接口响应中断（分块响应未完整结束，收到 {received} 字节）：{url}"
+                )
+                if attempt + 1 < HTTP_ATTEMPTS:
+                    self._pause_before_retry(attempt)
+                    continue
+                raise error from exc
+            except http.client.HTTPException as exc:
+                # 包括 RemoteDisconnected / BadStatusLine / LineTooLong 等
+                error = LLMError(f"模型接口响应异常（{type(exc).__name__}）：{exc}")
+                if attempt + 1 < HTTP_ATTEMPTS:
+                    self._pause_before_retry(attempt)
+                    continue
+                raise error from exc
             except urllib.error.URLError as exc:
-                raise LLMError(f"无法连接模型接口 {url}：{exc.reason}") from exc
-            except TimeoutError as exc:
-                raise LLMError(f"模型接口请求超时（{self.config.timeout:g} 秒）：{url}") from exc
+                reason = exc.reason
+                if isinstance(reason, (TimeoutError, socket.timeout)):
+                    error = LLMError(f"模型接口请求超时（{self.config.timeout:g} 秒）：{url}")
+                else:
+                    error = LLMError(f"无法连接模型接口 {url}：{reason}")
+                if attempt + 1 < HTTP_ATTEMPTS:
+                    self._pause_before_retry(attempt)
+                    continue
+                raise error from exc
+            except (TimeoutError, socket.timeout) as exc:
+                error = LLMError(f"模型接口请求超时（{self.config.timeout:g} 秒）：{url}")
+                if attempt + 1 < HTTP_ATTEMPTS:
+                    self._pause_before_retry(attempt)
+                    continue
+                raise error from exc
             except OSError as exc:
-                raise LLMError(f"调用模型接口失败：{exc}") from exc
-        raise last_error or LLMError("调用模型接口失败")
+                error = LLMError(f"调用模型接口失败：{exc}")
+                if attempt + 1 < HTTP_ATTEMPTS:
+                    self._pause_before_retry(attempt)
+                    continue
+                raise error from exc
+
+            raw = raw_bytes.decode("utf-8", errors="replace")
+            try:
+                payload = json.loads(raw)
+            except json.JSONDecodeError as exc:
+                snippet = raw.strip().replace("\n", " ")[:160] or "（空响应）"
+                error = LLMError(f"模型接口返回的不是 JSON：{snippet}")
+                if attempt + 1 < HTTP_ATTEMPTS:
+                    self._pause_before_retry(attempt)
+                    continue
+                raise error from exc
+            return _extract_content(payload)
+        raise LLMError("调用模型接口失败")
 
     def chat_json(
         self,

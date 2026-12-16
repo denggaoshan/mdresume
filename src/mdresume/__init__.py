@@ -18,7 +18,7 @@ from .render import render_html
 from .template import STARTER_MD
 from .theme import THEMES
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 __all__ = [
     "generate",
     "render_html",

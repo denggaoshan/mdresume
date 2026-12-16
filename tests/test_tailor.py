@@ -969,6 +969,8 @@ class ConfigAndClientTests(unittest.TestCase):
         responses = list(responses)
 
         class Handler(BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"
+
             def log_message(self, *args):
                 pass
 
@@ -976,8 +978,23 @@ class ConfigAndClientTests(unittest.TestCase):
                 length = int(self.headers.get("Content-Length", "0"))
                 body = json.loads(self.rfile.read(length).decode("utf-8"))
                 requests_log.append({"path": self.path, "headers": dict(self.headers), "body": body})
-                status, payload = responses.pop(0) if len(responses) > 1 else responses[0]
-                data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+                if len(responses) > 1:
+                    status, payload = responses.pop(0)
+                else:
+                    status, payload = responses[0]
+                if isinstance(payload, dict) and payload.get("__incomplete_chunked__"):
+                    # 模拟服务端/代理在 chunked 响应中途断开：声明 chunked 但不发送任何块
+                    self.send_response(status)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Transfer-Encoding", "chunked")
+                    self.end_headers()
+                    self.wfile.flush()
+                    self.close_connection = True
+                    return
+                if isinstance(payload, dict) and "__raw_body__" in payload:
+                    data = str(payload["__raw_body__"]).encode("utf-8")
+                else:
+                    data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
                 self.send_response(status)
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(data)))
@@ -1011,6 +1028,8 @@ class ConfigAndClientTests(unittest.TestCase):
         self.assertEqual(len(log), 2)
         self.assertEqual(log[0]["path"], "/v1/chat/completions")
         self.assertEqual(log[0]["headers"].get("Authorization"), "Bearer secret")
+        self.assertEqual(log[0]["headers"].get("Accept-Encoding"), "identity")
+        self.assertEqual(log[0]["headers"].get("Connection"), "close")
         self.assertEqual(log[0]["body"]["model"], "m1")
         self.assertEqual([m["role"] for m in log[0]["body"]["messages"]], ["system", "user"])
         self.assertEqual(log[0]["body"]["messages"][1]["content"], "用户问题")
@@ -1019,6 +1038,39 @@ class ConfigAndClientTests(unittest.TestCase):
         self.assertEqual([m["role"] for m in second_messages], ["system", "user", "assistant", "user", "user"])
         self.assertIn('{"ok": false}', second_messages[2]["content"])
         self.assertIn("需要 ok", second_messages[3]["content"])
+
+    def test_llm_client_retries_incomplete_chunked_response(self):
+        # 复现：服务端返回 Transfer-Encoding: chunked 后中途断开，Python 3.9 的
+        # http.client 会抛 IncompleteRead；客户端应自动重试而不是把堆栈抛给用户。
+        base, log = self._start_server(
+            [
+                (200, {"__incomplete_chunked__": True}),
+                (200, self._chat_ok('{"ok": true}')),
+            ]
+        )
+        client = LLMClient(LLMConfig(base_url=base, api_key="", model="m1"), retry_delay=0)
+        client.probe()
+        self.assertEqual(len(log), 2)
+
+    def test_llm_client_incomplete_chunked_exhausts_retries_cleanly(self):
+        base, log = self._start_server([(200, {"__incomplete_chunked__": True})])
+        client = LLMClient(LLMConfig(base_url=base, api_key="", model="m1"), retry_delay=0)
+        with self.assertRaises(LLMError) as ctx:
+            client.probe()
+        self.assertIn("响应中断", str(ctx.exception))
+        self.assertIn("分块响应未完整结束", str(ctx.exception))
+        self.assertEqual(len(log), 3)
+
+    def test_llm_client_retries_invalid_json_body(self):
+        base, log = self._start_server(
+            [
+                (200, {"__raw_body__": "这不是 JSON"}),
+                (200, self._chat_ok('{"ok": true}')),
+            ]
+        )
+        client = LLMClient(LLMConfig(base_url=base, api_key="", model="m1"), retry_delay=0)
+        client.probe()
+        self.assertEqual(len(log), 2)
 
     def test_llm_client_retries_http_500_then_succeeds(self):
         base, log = self._start_server(
@@ -1657,7 +1709,7 @@ class ProjectLifecycleTests(unittest.TestCase):
                 "version": WORKSPACE_FORMAT_VERSION if version is None else version,
                 "name": name,
                 "created_at": "2026-12-16T00:00:00",
-                "mdresume_version": "0.2.0",
+                "mdresume_version": "0.2.1",
             },
             ensure_ascii=False,
         )
