@@ -211,23 +211,7 @@
 
 <span class="md-mark">-</span> 主修：数据结构与算法、操作系统、计算机网络、数据库系统、分布式系统；CET-6，奖学金 2 次。</code></pre>
               </div>
-              <p class="source-hint">上方代码块可滚动查看完整内容；右边 4 张图都由这份 <code>resume.md</code> 直接渲染导出。</p>
-            </div>
-
-            <div class="mini-card source-usage">
-              <h4>怎么开始</h4>
-              <div class="code-wrap">
-                <button class="copy-btn" type="button" aria-label="复制代码">复制</button>
-                <pre><code>pip install mdresume-pdf            # 核心包，零额外运行时依赖
-mdresume init resume.md             # 可选：生成一份示例模板
-mdresume resume.md                  # 默认 default 风格 → resume.pdf
-mdresume resume.md --theme mono -o out/cv.pdf</code></pre>
-              </div>
-              <ul class="plain-list compact-list">
-                <li><code># 姓名</code> 到第一条 <code>---</code> 之间是头部（副标题 + 联系方式）</li>
-                <li><code>## 模块名</code> 是栏目标题；<code>### 公司｜职位｜时间</code> 的最后一段日期会自动右对齐</li>
-                <li>支持段落、列表、<code>**加粗**</code>、<code>[链接](https://...)</code>、行内代码；HTML 会被转义</li>
-              </ul>
+              <p class="source-hint">代码块可滚动；右边 4 张图均由这份 <code>resume.md</code> 渲染导出。</p>
             </div>
           </div>
 
@@ -275,6 +259,30 @@ mdresume resume.md --theme mono -o out/cv.pdf</code></pre>
           </div>
         </div>
 
+        <div class="mini-card source-usage">
+          <div class="howto-grid">
+            <div class="howto-col">
+              <h4>怎么开始</h4>
+              <div class="code-wrap">
+                <button class="copy-btn" type="button" aria-label="复制代码">复制</button>
+                <pre><code>pip install mdresume-pdf            # 核心包，零额外运行时依赖
+mdresume init resume.md             # 可选：生成一份示例模板
+mdresume resume.md                  # 默认 default 风格 → resume.pdf
+mdresume resume.md --theme mono -o out/cv.pdf</code></pre>
+              </div>
+            </div>
+            <div class="howto-col">
+              <h4>Markdown 写法约定</h4>
+              <ul class="plain-list compact-list">
+                <li><code># 姓名</code> 到第一条 <code>---</code> 之间是头部（副标题 + 联系方式）</li>
+                <li><code>## 模块名</code> 是栏目标题；<code>### 公司｜职位｜时间</code> 的最后一段日期会自动右对齐</li>
+                <li>支持段落、列表、<code>**加粗**</code>、<code>[链接](https://...)</code>、行内代码；HTML 会被转义</li>
+                <li>想压到一页：先精简要点，再试 <code>--theme compact</code>，或用 <code>--css</code> 调整字号和页边距</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
         <div class="feature-grid">
           <div class="mini-card">
             <h4>4 种内置风格 + 自定义 CSS</h4>
@@ -298,7 +306,15 @@ mdresume resume.md --theme mono -o out/cv.pdf</code></pre>
         <div class="section-head">
           <p class="eyebrow">02 / 进阶用法 · JD → 定制简历</p>
           <h2>同一份项目库，针对不同 JD 长出不同的简历</h2>
-          <p class="section-lead">先把经历放进工程：可以直接<strong>导入已有简历 PDF</strong>，也可以<strong>手动录入项目</strong>。项目库只记录事实；每来一个 JD，mdresume 就挑选相关项目、调整顺序和措辞，生成那一份简历，并检查内容是否都有来源。</p>
+          <p class="section-lead">先把经历放进工程：可以直接<strong>导入已有简历 PDF</strong>，也可以<strong>手动录入项目</strong>。项目库只记录事实；每来一个 JD，<strong>由大模型</strong>挑选相关项目、调整顺序和措辞，生成那一份简历，并检查内容是否都有来源。</p>
+        </div>
+
+        <div class="llm-callout">
+          <span class="llm-badge">需要配置大模型</span>
+          <div>
+            <strong>进阶用法需要大模型参与。</strong>
+            <p>从 PDF 提取资料、拆解 JD、判断项目匹配、<strong>根据不同的 JD 生成适合的简历</strong>（选哪些项目、先说什么、怎么改写），以及语义核查，都由你在 <code>mdresume connect</code> 中配置的大模型完成。没配置模型时，<code>import</code> / <code>match</code> / <code>tailor</code> / <code>audit</code> 里需要模型的部分无法运行；基础用法（Markdown → PDF）不受影响。</p>
+          </div>
         </div>
 
         <figure class="adv-figure">
@@ -340,7 +356,7 @@ mdresume resume.md --theme mono -o out/cv.pdf</code></pre>
             <div class="adv-arrow" aria-hidden="true">→</div>
 
             <div class="adv-col adv-jds">
-              <div class="adv-col-title">③ 每个 JD 生成一份定制简历</div>
+              <div class="adv-col-title">③ 每个 JD 生成一份定制简历 <span class="llm-tag">大模型生成</span></div>
 
               <div class="adv-jd-row">
                 <div class="adv-jd-label">
@@ -376,7 +392,7 @@ mdresume resume.md --theme mono -o out/cv.pdf</code></pre>
 
               <div class="adv-jd-footer">
                 <code>mdresume tailor jd-b.txt --pages 2</code>
-                <span>选材 → 改写 → PDF → 匹配 / 审计报告</span>
+                <span>大模型选材 → 改写 → PDF → 匹配 / 审计报告</span>
               </div>
             </div>
           </div>
@@ -411,7 +427,7 @@ mdresume check                 # 校验 me.yaml 和 projects.yaml</code></pre>
           </div>
 
           <div class="output-card">
-            <h3>按 JD 生成并核对</h3>
+            <h3>大模型按 JD 生成并核对</h3>
             <div class="code-wrap">
               <button class="copy-btn" type="button" aria-label="复制代码">复制</button>
               <pre><code>mdresume connect            # 首次配置模型接口
