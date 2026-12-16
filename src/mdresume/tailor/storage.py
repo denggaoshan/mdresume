@@ -1,7 +1,11 @@
-"""本地工作目录：me.yaml、projects.yaml 与 applications/ 的读写。"""
+"""本地工程：mdresume.json 元数据、me.yaml、projects.yaml 与 applications/ 的读写和定位。
+
+工程（workspace）是一个人的完整简历资料目录；项目（project）是工程里 projects.yaml 中的一张项目卡。
+"""
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import tempfile
@@ -17,6 +21,10 @@ from .schema import (
     normalize_me,
     normalize_projects,
 )
+
+MANIFEST_NAME = "mdresume.json"
+WORKSPACE_FORMAT = "mdresume-workspace"
+WORKSPACE_FORMAT_VERSION = 1
 
 PROJECTS_HEADER = """# mdresume 项目库
 # 每张项目卡记录事实：背景、动作、结果、指标、技术与方向标签。
@@ -61,6 +69,13 @@ honors: []
 @dataclass(frozen=True)
 class Workspace:
     root: Path
+    workspace_name: str = ""
+    legacy: bool = False
+    located: bool = True
+
+    @property
+    def manifest_path(self) -> Path:
+        return self.root / MANIFEST_NAME
 
     @property
     def me_path(self) -> Path:
@@ -74,19 +89,92 @@ class Workspace:
     def applications_dir(self) -> Path:
         return self.root / "applications"
 
+    @property
+    def display_name(self) -> str:
+        return self.workspace_name or self.root.name
 
-def discover_workspace(start: str | os.PathLike[str] | None = None) -> Workspace:
-    """定位工作目录：MDRESUME_WORKSPACE > 从当前目录向上找 me.yaml / projects.yaml > 当前目录。"""
+
+def validate_workspace_manifest(data: Any, source: str = MANIFEST_NAME) -> dict[str, Any]:
+    """校验 mdresume.json（工程元数据）的内容；不合法时抛 MdResumeError。"""
+    if not isinstance(data, dict):
+        raise MdResumeError(f"工程元数据格式错误（应为 JSON 对象）：{source}")
+    fmt = data.get("format")
+    if fmt != WORKSPACE_FORMAT:
+        raise MdResumeError(f"不是 mdresume 工程元数据（format 应为 {WORKSPACE_FORMAT}）：{source}")
+    version = data.get("version")
+    if isinstance(version, bool) or not isinstance(version, int) or version < 1:
+        raise MdResumeError(f"工程元数据的 version 非法：{source}")
+    if version > WORKSPACE_FORMAT_VERSION:
+        raise MdResumeError(
+            f"工程由更新版本的 mdresume 创建（工程格式 v{version}，当前支持 v{WORKSPACE_FORMAT_VERSION}）：{source}；请先升级 mdresume"
+        )
+    name = data.get("name")
+    if not isinstance(name, str) or not name.strip():
+        raise MdResumeError(f"工程元数据缺少 name：{source}")
+    out = dict(data)
+    out["name"] = name.strip()
+    return out
+
+
+def read_workspace_manifest(root: str | os.PathLike[str], *, required: bool = True) -> dict[str, Any] | None:
+    """读取工程根目录下的 mdresume.json；不存在时按 required 返回 None 或报错。"""
+    path = Path(root).expanduser()
+    if path.is_dir() or not path.suffix:
+        path = path / MANIFEST_NAME
+    if not path.exists():
+        if required:
+            raise MdResumeError(f"找不到工程元数据：{path}")
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except UnicodeDecodeError as exc:
+        raise MdResumeError(f"无法以 UTF-8 读取工程元数据：{path}") from exc
+    except json.JSONDecodeError as exc:
+        raise MdResumeError(f"工程元数据不是合法 JSON：{path}：{exc}") from exc
+    except OSError as exc:
+        raise MdResumeError(f"读取工程元数据失败：{path}：{exc}") from exc
+    return validate_workspace_manifest(data, str(path))
+
+
+def _detect_workspace(root: Path, *, located: bool = True) -> Workspace:
+    manifest = read_workspace_manifest(root, required=False)
+    if manifest is not None:
+        return Workspace(root, manifest["name"], False, located)
+    if (root / "projects.yaml").is_file() or (root / "me.yaml").is_file():
+        return Workspace(root, root.name, True, located)
+    return Workspace(root, root.name, True, located)
+
+
+def discover_workspace(start: str | os.PathLike[str] | None = None, *, required: bool = True) -> Workspace:
+    """定位当前工程：MDRESUME_WORKSPACE > 向上查找 mdresume.json > 兼容旧版 me.yaml / projects.yaml。
+
+    找不到工程时：required=True 抛出带操作指引的错误；required=False 返回 located=False 的目录。
+    """
     env = os.environ.get("MDRESUME_WORKSPACE")
     if env:
-        return Workspace(Path(env).expanduser().resolve())
+        root = Path(env).expanduser().resolve()
+        if not root.exists() or not root.is_dir():
+            raise MdResumeError(f"MDRESUME_WORKSPACE 指向的目录不存在：{root}")
+        return _detect_workspace(root)
+
     base = Path(start).expanduser().resolve() if start is not None else Path.cwd()
     if base.is_file():
         base = base.parent
     for candidate in (base, *base.parents):
+        if (candidate / MANIFEST_NAME).exists():
+            meta = read_workspace_manifest(candidate, required=True)
+            assert meta is not None
+            return Workspace(candidate, meta["name"], False, True)
         if (candidate / "projects.yaml").is_file() or (candidate / "me.yaml").is_file():
-            return Workspace(candidate)
-    return Workspace(base)
+            return Workspace(candidate, candidate.name, True, True)
+
+    if required:
+        raise MdResumeError(
+            "当前目录不在 mdresume 工程中。\n"
+            "  新建工程：mdresume startworkspace <工程名> && cd <工程名>\n"
+            "  读取已打包工程：mdresume unpack <归档.zip>"
+        )
+    return Workspace(base, base.name, True, False)
 
 
 def _read_yaml(path: Path) -> Any:

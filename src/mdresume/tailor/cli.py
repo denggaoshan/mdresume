@@ -29,7 +29,16 @@ from .config import (
 from .engine import extract_project_card
 from .llm import LLMClient
 from .pipeline import read_jd, run_audit_from_dir, run_match, run_tailor
+from .project_cli import cmd_info, cmd_pack, cmd_startworkspace, cmd_unpack
 from .render import render_match_markdown
+from .resume_import import (
+    backup_workspace_files,
+    current_workspace_snapshot,
+    extract_pdf_text,
+    extract_resume_with_llm,
+    merge_profiles,
+    workspace_has_content,
+)
 from .schema import (
     ID_RE,
     KIND_LABELS,
@@ -53,6 +62,7 @@ from .storage import (
     load_me,
     load_projects,
     read_raw_yaml,
+    save_me,
     save_projects,
 )
 
@@ -556,6 +566,109 @@ def _cmd_add(argv: list[str]) -> int:
 
 
 # --------------------------------------------------------------------------
+# import：从已有简历 PDF 提取资料
+# --------------------------------------------------------------------------
+
+
+def _cmd_import(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(
+        prog="mdresume import",
+        description="从已有简历 PDF 提取文本，用模型整理成 me.yaml + projects.yaml，并录入当前工程。",
+    )
+    parser.add_argument("pdf", help="已有简历 PDF 文件路径")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--merge", action="store_true", help="合并进当前工程（默认）：保留已有非空字段，追加不重复的条目")
+    mode.add_argument("--replace", action="store_true", help="用提取结果覆盖 me.yaml / projects.yaml（覆盖前自动备份）")
+    parser.add_argument("--yes", "-y", action="store_true", help="跳过保存前确认")
+    args, code = _parse(parser, argv)
+    if args is None:
+        return code
+
+    workspace = discover_workspace()
+    replace = bool(args.replace)
+    cur_me, cur_projects, me_errors, project_errors = current_workspace_snapshot(workspace)
+    has_content = workspace_has_content(workspace)
+    if not replace and has_content and (me_errors or project_errors):
+        raise MdResumeError(
+            "当前工程资料存在问题，无法安全合并。\n"
+            "  先运行 mdresume check 修复；或加 --replace 覆盖现有 me.yaml / projects.yaml（覆盖前会自动备份）。"
+        )
+
+    llm, _ = _make_llm(required=True)
+    assert llm is not None
+    text = extract_pdf_text(args.pdf)
+    print(f"已从简历 PDF 提取 {len(text)} 个字符，正在用模型整理成个人资料与项目卡…")
+    imported = extract_resume_with_llm(llm, text)
+    imported_me = imported["me"]
+    imported_projects = imported["projects"]
+
+    if replace:
+        new_me, new_projects, stats = imported_me, imported_projects, None
+    else:
+        new_me, new_projects, stats = merge_profiles(cur_me, cur_projects, imported_me, imported_projects)
+
+    print()
+    print("提取结果预览：" + ("覆盖写入当前工程" if replace else "合并进当前工程"))
+    print(f"  写入后姓名：{new_me['basics']['name']}")
+    print(
+        "  PDF 中提取到："
+        f"教育背景 {len(imported_me['education'])} 条，"
+        f"工作经历 {len(imported_me['experiences'])} 段，"
+        f"技能 {len(imported_me['skills'])} 组，"
+        f"项目 {len(imported_projects)} 张，"
+        f"荣誉 {len(imported_me['honors'])} 条"
+    )
+    if stats is not None:
+        skipped_exp = stats["experiences_skipped"]
+        skipped_proj = stats["projects_skipped"]
+        print(
+            f"  合并统计：新增经历 {stats['experiences_added']} 段、项目 {stats['projects_added']} 张、"
+            f"教育 {stats['education_added']} 条、技能条目 {stats['skills_added']} 个"
+            + (f"；跳过重复经历 {skipped_exp} 段、重复项目 {skipped_proj} 张" if (skipped_exp or skipped_proj) else "")
+        )
+    if imported_projects:
+        existing_ids = {p["id"] for p in cur_projects} if not replace else set()
+        print("  PDF 中提取到的项目：")
+        for project in imported_projects:
+            mark = "（ID 已存在，跳过）" if project["id"] in existing_ids else ""
+            print(
+                f"    - {project['id']}  {project['name']}"
+                f"（{KIND_LABELS.get(project['kind'], project['kind'])} / "
+                f"{OWNERSHIP_LABELS.get(project['ownership'], project['ownership'])}）{mark}"
+            )
+    else:
+        print("  PDF 中没有提取到项目卡，可稍后用 mdresume add 手动补充。")
+    imported_warnings = imported.get("warnings") or []
+    if imported_warnings:
+        print("  提取提示：")
+        for warning in imported_warnings[:10]:
+            print(f"    - {warning}")
+    if not replace and has_content:
+        print("  合并模式不会覆盖已有非空字段；如需完全按 PDF 重写，请使用 --replace。")
+    print()
+
+    confirm_label = "覆盖写入 me.yaml 和 projects.yaml（会先备份原文件）" if replace else "把以上内容合并写入当前工程"
+    if not _confirm(f"{confirm_label}？", assume_yes=args.yes, default=not replace):
+        print("已取消，未写入任何文件。")
+        return 0
+    backups = backup_workspace_files(workspace)
+    if backups:
+        print("已备份原文件：")
+        for backup in backups:
+            print(f"  {backup}")
+    save_me(workspace, new_me)
+    save_projects(workspace, new_projects)
+    workspace.applications_dir.mkdir(exist_ok=True)
+    print(f"已写入个人资料：{workspace.me_path}")
+    print(f"已写入项目库：{workspace.projects_path}（当前 {len(new_projects)} 张项目卡）")
+    print("下一步：")
+    print("  mdresume check        # 校验提取结果")
+    print("  mdresume list         # 查看项目库")
+    print("  mdresume edit me      # 按需校对模型推断的贡献级别、时间等字段")
+    return 0
+
+
+# --------------------------------------------------------------------------
 # list / edit / remove / check
 # --------------------------------------------------------------------------
 
@@ -860,7 +973,9 @@ def _cmd_audit(argv: list[str]) -> int:
 # --------------------------------------------------------------------------
 
 _HANDLERS = {
+    "startworkspace": cmd_startworkspace,
     "connect": _cmd_connect,
+    "import": _cmd_import,
     "add": _cmd_add,
     "list": _cmd_list,
     "edit": _cmd_edit,
@@ -869,6 +984,9 @@ _HANDLERS = {
     "match": _cmd_match,
     "tailor": _cmd_tailor,
     "audit": _cmd_audit,
+    "pack": cmd_pack,
+    "unpack": cmd_unpack,
+    "info": cmd_info,
 }
 
 

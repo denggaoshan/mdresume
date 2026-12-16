@@ -318,7 +318,7 @@ EXTRACT_SCHEMA = {
         "actions": ["原子动作，一条一句"],
         "results": ["结果（可选）"],
         "metrics": [{"label": "指标名", "value": "原始数值写法", "scope": "范围（可选）"}],
-        "period": {"start": "YYYY-MM", "end": "YYYY-MM 或 present（非工作项目必填）"},
+        "period": {"start": "YYYY-MM", "end": "YYYY-MM 或 present（非工作项目有日期时填写；没有就省略）"},
         "tech": ["技术"],
         "themes": ["能力/领域标签"],
     },
@@ -342,7 +342,8 @@ def extract_project_prompt(notes: str, me: dict[str, Any], projects: list[dict[s
         + "\n你的任务是把用户粘贴的项目笔记整理成一张项目卡草稿。只整理笔记里明确写出的内容，"
         "不要补数字、补技术、补职责；笔记没写的可选字段留空或省略。ownership 不明确时默认 core；"
         "动作和结果拆成原子短句，各自一行。已使用过的 id 不能再用。notes 如果是工作项目，优先匹配已有的 "
-        "experience_id；如果明显是新的公司/经历，则填写 new_experience。日期统一写成 YYYY-MM（或 YYYY）。只输出 JSON。"
+        "experience_id；如果明显是新的公司/经历，则填写 new_experience。日期统一写成 YYYY-MM（或 YYYY）；"
+        "非工作项目有日期才填 period，没有就省略，不要编造。只输出 JSON。"
     )
     user = (
         "请提取项目卡草稿，输出 JSON，结构如下：\n"

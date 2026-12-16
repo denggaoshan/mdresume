@@ -31,7 +31,7 @@ Issues = "https://github.com/denggaoshan/mdresume/issues"
 
 [project.optional-dependencies]
 weasy = ["weasyprint>=60"]
-tailor = ["PyYAML>=6"]
+tailor = ["PyYAML>=6", "pypdf>=4"]
 
 [project.scripts]
 mdresume = "mdresume.cli:main"

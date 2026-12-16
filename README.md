@@ -1,18 +1,20 @@
 # mdresume
 
-把 Markdown 简历一键渲染成 A4 PDF 的命令行工具与 Python 库；也可以维护一个项目库，输入 JD 后自动生成针对性的简历并做事实审计。
+把 Markdown 简历一键渲染成 A4 PDF 的命令行工具与 Python 库；也可以创建一个简历工程，维护项目库，从已有简历 PDF 导入资料，输入 JD 后自动生成针对性的简历并做事实审计。
 
 [![CI](https://github.com/denggaoshan/mdresume/actions/workflows/ci.yml/badge.svg)](https://github.com/denggaoshan/mdresume/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/mdresume-pdf.svg)](https://pypi.org/project/mdresume-pdf/)
 ![Python](https://img.shields.io/badge/Python-3.9%2B-3776ab?logo=python&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green.svg)
 
+在线使用说明：[denggaoshan.github.io/mdresume](https://denggaoshan.github.io/mdresume/)
+
 - **核心渲染零运行时依赖**：只需 Python ≥ 3.9，默认调用本机 Chrome / Chromium / Edge（自动探测 Linux / macOS / Windows）把 HTML 打印成 PDF。
 - **可选 WeasyPrint 后端**：机器上没有浏览器时，`pip install "mdresume-pdf[weasy]"` 即可纯 Python 出 PDF。
 - **一条命令**：`mdresume resume.md` → 同目录生成 `resume.pdf`。
 - **4 种内置风格**：`default`（经典蓝）、`mono`（黑白朴素）、`serif`（学术衬线）、`compact`（紧凑单页），`--theme` 一键切换。
 - **单一源文件**：日常只改 `resume.md`，排版由主题 CSS 负责；`--css` 可追加自定义样式覆盖。
-- **可选 AI 定制简历**：安装 `pip install "mdresume-pdf[tailor]"` 后，用 `me.yaml` + `projects.yaml` 维护事实，`mdresume tailor jd.txt` 自动匹配 JD、选材改写、生成 PDF 和事实审计报告。详见 [docs/tailor.md](docs/tailor.md)。
+- **可选 AI 定制简历**：安装 `pip install "mdresume-pdf[tailor]"` 后，用 `mdresume startworkspace` 创建工程，从已有简历 PDF 导入或手动维护 `me.yaml` + `projects.yaml`，`mdresume tailor jd.txt` 自动匹配 JD、选材改写、生成 PDF 和事实审计报告；工程可用 `pack` / `unpack` 整体打包迁移。详见 [docs/tailor.md](docs/tailor.md)。
 
 ## 示例
 
@@ -49,7 +51,7 @@ PyPI 发行包名是 `mdresume-pdf`，安装后的命令仍是 `mdresume`（也�
 pip install "mdresume-pdf[weasy]"
 ```
 
-可选：根据 JD 生成针对性简历（`connect` / `add` / `match` / `tailor` / `audit` 等命令，仅额外依赖 PyYAML，模型走 OpenAI 兼容接口）：
+可选：工程管理、从简历 PDF 导入、根据 JD 生成针对性简历（`startworkspace` / `import` / `add` / `match` / `tailor` / `pack` / `unpack` 等命令；额外依赖 PyYAML 与 pypdf，模型走 OpenAI 兼容接口）：
 
 ```bash
 pip install "mdresume-pdf[tailor]"
@@ -83,23 +85,36 @@ mdresume init my-resume.md      # 生成一份可编辑的示例模板
 mdresume my-resume.md           # 同目录生成 my-resume.pdf
 ```
 
-### 可选：根据 JD 生成针对性简历
+### 可选：工程、PDF 导入与 JD 定制简历
 
-先安装 `pip install "mdresume-pdf[tailor]"`，然后在自己的工作目录里维护项目库，而不是维护多份简历：
+先安装 `pip install "mdresume-pdf[tailor]"`。这里顶层容器叫 **工程**（一个人的完整简历信息），工程里的 `projects.yaml` 才放 **项目**（项目卡）——因为“项目”已经用于简历里的项目经历，创建工程的命令是 `startworkspace`，类似 `scrapy startproject` 的角色。
 
 ```bash
-mdresume connect                 # 配置 OpenAI 兼容接口并测试连通性
-mdresume edit me                 # 首次会创建 me.yaml：基本信息、教育、经历、技能
-mdresume add                     # 交互添加一个项目（也可 add notes.md 从笔记提取）
-mdresume check                   # 校验 me.yaml 和 projects.yaml
-mdresume match jd.txt            # 只分析 JD、匹配项目和缺口
-mdresume tailor jd.txt --pages 2 # 生成 resume.md、resume.pdf、match.md 和 audit.md
+mdresume startworkspace my-resume   # 创建工程：mdresume.json / me.yaml / projects.yaml / applications/
+cd my-resume
+
+mdresume connect                    # 配置 OpenAI 兼容接口并测试连通性
+mdresume import ~/old-resume.pdf    # 可选：从已有简历 PDF 提取资料并录入当前工程（默认合并，可加 --replace）
+mdresume edit me                    # 或手动编辑 me.yaml：基本信息、教育、经历、技能
+mdresume add                        # 添加项目卡（也可 add notes.md 从笔记提取）
+mdresume check                      # 校验 me.yaml 和 projects.yaml
+mdresume match jd.txt               # 只分析 JD、匹配项目和缺口
+mdresume tailor jd.txt --pages 2    # 生成 resume.md、resume.pdf、match.md 和 audit.md
 mdresume audit applications/某公司-某岗位-20261216
+
+mdresume pack                       # 把整个工程打包成 zip（默认放到父目录）
+mdresume unpack ~/某工程归档.zip     # 在另一台机器读取工程
+mdresume info [工程目录或归档.zip]    # 查看工程/归档摘要
 ```
 
-核心思路：`projects.yaml` 里每张项目卡只记录事实（背景、动作、结果、指标、技术、方向、贡献级别），模型按 JD 选材改写，每条生成内容都映射回事实来源；本地规则 + 模型二次核查会检查数字、技术词、贡献级别和技能是否超出资料库，超出就以错误报告并返回非零退出码。
+核心思路：
 
-完整说明（项目卡字段、`me.yaml` 格式、模型配置、输出文件和审计规则）见 **[docs/tailor.md](docs/tailor.md)**。
+- **工程（workspace）**：`mdresume.json` + `me.yaml` + `projects.yaml` + `applications/`，可以用 `pack` / `unpack` 整体迁移；旧的只有 `me.yaml` / `projects.yaml` 的目录仍然兼容。
+- **项目（project）**：`projects.yaml` 里的一张项目卡，只记录事实（背景、动作、结果、指标、技术、方向、贡献级别）。
+- 模型按 JD 选材改写，每条生成内容都映射回事实来源；本地规则 + 模型二次核查会检查数字、技术词、贡献级别和技能是否超出资料库，超出就以错误报告并返回非零退出码。
+- `import` 从文本型 PDF 提取文本（优先 `pdftotext`，否则 `pypdf`），由模型整理成 `me.yaml` + `projects.yaml`；不支持扫描件 OCR，导入前会预览确认并自动备份原文件。
+
+完整说明（工程/归档、PDF 导入、项目卡字段、`me.yaml` 格式、模型配置、输出文件和审计规则）见 **[docs/tailor.md](docs/tailor.md)**。
 
 ## 命令行用法
 
@@ -114,8 +129,14 @@ mdresume my-resume.md --backend weasyprint   # 强制用 WeasyPrint
 mdresume my-resume.md --browser /path/to/chrome
 mdresume --version
 
-# 定制简历（需安装 tailor extra）
+# 工程、PDF 导入与定制简历（需安装 tailor extra）
+mdresume startworkspace <工程名> [目录]   # 创建工程（一个人的简历信息 = 一个工程）
+mdresume pack [输出]                     # 在工程内执行：整体打包为 zip
+mdresume unpack <归档.zip> [目录]         # 读取工程归档，解压为可继续使用的工程
+mdresume info [工程目录或归档.zip]        # 查看当前工程或归档摘要
 mdresume connect                         # 配置 OpenAI 兼容接口
+mdresume import resume.pdf                # 从已有简历 PDF 提取资料录入当前工程
+mdresume import resume.pdf --replace      # 覆盖 me.yaml / projects.yaml（先备份）
 mdresume add [notes.md]                  # 添加项目；传入笔记文件则用模型整理
 mdresume add --file card.yaml --yes      # 导入项目卡 YAML
 mdresume list / remove / edit / check    # 管理并校验项目库
@@ -216,15 +237,17 @@ export_pdf(html, "out/cv.pdf", backend="auto", base_url=".")
 │   ├── ci.yml            # 推送 / PR 时跑测试与打包检查
 │   └── publish.yml       # GitHub Release 时发布到 PyPI
 ├── docs/
+│   ├── index.html        # GitHub Pages 项目说明页（静态页面，无外部依赖）
+│   ├── assets/           # 说明页 CSS / JS
 │   ├── related-projects.md   # 相关开源项目对比
-│   └── tailor.md         # 根据 JD 定制简历：字段、命令、审计规则
+│   └── tailor.md         # 工程、PDF 导入、项目卡字段、命令、审计规则
 ├── examples/
 │   ├── resume.md         # 示例简历源文件
-│   ├── resume.pdf        # 生成的 PDF 成品（default）
+│   ├── resume.pdf        # 生成的 PDF 成品（default），也可用于试跑 PDF 导入
 │   ├── resume.html       # 生成的 HTML
 │   ├── custom.css        # 自定义主题示例
 │   ├── themes/           # mono / serif / compact 风格预览 PDF
-│   └── tailor/           # 虚构项目库示例：me.yaml / projects.yaml / jd.txt
+│   └── tailor/           # 虚构旧版资料示例：me.yaml / projects.yaml / jd.txt
 ├── src/mdresume/
 │   ├── __init__.py       # 公开 API
 │   ├── __main__.py       # python -m mdresume
@@ -235,12 +258,15 @@ export_pdf(html, "out/cv.pdf", backend="auto", base_url=".")
 │   ├── pdf.py            # Chrome / WeasyPrint 后端与浏览器探测
 │   ├── template.py       # init 用的示例模板
 │   ├── errors.py
-│   └── tailor/           # 可选 AI 定制简历（不导入核心渲染）
-│       ├── cli.py        # connect/add/list/edit/remove/check/match/tailor/audit
+│   └── tailor/           # 可选工程/定制简历功能（不导入核心渲染）
+│       ├── cli.py        # connect/import/add/list/edit/remove/check/match/tailor/audit
+│       ├── project.py    # 工程：startworkspace / pack / unpack / info 的核心逻辑
+│       ├── project_cli.py # 工程生命周期命令的 CLI 处理
+│       ├── resume_import.py # 从 PDF 提取文本、模型提取、合并与备份
 │       ├── config.py     # OpenAI 兼容配置（config.json + 环境变量）
 │       ├── llm.py        # 标准库 /chat/completions 客户端与 JSON 重试
 │       ├── schema.py     # me / projects / 草稿校验与规范化
-│       ├── storage.py    # 工作目录、YAML 原子读写
+│       ├── storage.py    # 工程定位、mdresume.json 校验、YAML 原子读写
 │       ├── prompts.py    # 提示词
 │       ├── engine.py     # JD 分析、匹配、草稿、语义核查、笔记提取
 │       ├── pipeline.py   # tailor 流程与产物落盘
@@ -248,7 +274,7 @@ export_pdf(html, "out/cv.pdf", backend="auto", base_url=".")
 │       └── audit.py      # 本地确定性校验 + 语义核查合并与报告
 ├── tests/
 │   ├── test_mdresume.py  # 渲染、主题、PDF、原 CLI
-│   └── test_tailor.py    # 项目库、匹配、生成、审计、新命令（模型全部 mock）
+│   └── test_tailor.py    # 工程打包、PDF 导入、项目库、匹配、生成、审计、新命令
 ├── pyproject.toml
 ├── LICENSE
 └── README.md
@@ -257,13 +283,28 @@ export_pdf(html, "out/cv.pdf", backend="auto", base_url=".")
 ## 开发与测试
 
 ```bash
-pip install -e ".[tailor]"                 # 跑完整测试需要 PyYAML（tailor extra）
+pip install -e ".[tailor]"                 # 跑完整测试需要 tailor extra（PyYAML + pypdf）
 python3 -m unittest discover -s tests -v   # 无渲染引擎时自动跳过 PDF 用例；模型调用用 mock / 本地 stub
 python3 -m pip install build twine
 python3 -m build                           # 可选：构建 wheel / sdist 到 dist/
 ```
 
 CI 在每次 push / PR 时运行（Python 3.9–3.13），并检查构建出的 wheel / sdist。
+
+### 项目说明页（GitHub Pages）
+
+在线说明页：<https://denggaoshan.github.io/mdresume/>，源文件在 `docs/index.html` + `docs/assets/`，纯静态 HTML/CSS/JS，不依赖外部 CDN 或构建工具，`docs/.nojekyll` 关闭 Jekyll 处理。
+
+- 部署方式：GitHub 仓库 **Settings → Pages → Build and deployment** 选择 **Deploy from a branch**，分支 `main`，目录 `/docs`。
+- 更新说明页：直接改 `docs/index.html`、`docs/assets/style.css`、`docs/assets/main.js`，提交并推送到 `main` 即可自动重新发布。
+- 本地预览：
+
+```bash
+python3 -m http.server 8000 -d docs
+# 打开 http://localhost:8000/
+```
+
+- 说明页里的代码块由 `docs/assets/main.js` 提供复制按钮和目录高亮；页面内容与 `README.md`、`docs/tailor.md` 保持一致。
 
 ### 发布到 PyPI（可选）
 

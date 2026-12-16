@@ -21,21 +21,41 @@ EPILOG = """示例：
   mdresume init my-resume.md             生成一份可编辑的模板
 
 定制简历（需安装可选依赖：pip install "mdresume-pdf[tailor]"）：
+  mdresume startworkspace <name>         创建工程（一个人的简历信息 = 一个工程）
   mdresume connect                       配置 OpenAI 兼容的模型接口
+  mdresume import resume.pdf             从已有简历 PDF 提取资料并录入当前工程
   mdresume add                           交互添加项目（或从笔记提取项目卡）
   mdresume list / edit / remove / check  管理并校验项目库与个人资料
   mdresume match jd.txt                  只分析 JD、匹配项目和缺口
   mdresume tailor jd.txt                 生成针对性简历、PDF 与审计报告
   mdresume audit applications/<目录>      重新审计生成结果
+  mdresume pack / unpack / info          打包工程、读取工程归档、查看工程信息
 """
 
-TAILOR_COMMANDS = frozenset({"connect", "add", "list", "edit", "remove", "check", "match", "tailor", "audit"})
+TAILOR_COMMANDS = frozenset(
+    {
+        "startworkspace",
+        "connect",
+        "import",
+        "add",
+        "list",
+        "edit",
+        "remove",
+        "check",
+        "match",
+        "tailor",
+        "audit",
+        "pack",
+        "unpack",
+        "info",
+    }
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="mdresume",
-        description="把 Markdown 简历一键渲染成 A4 PDF；另提供可选的 JD 匹配与针对性简历生成命令（connect / add / tailor 等）。",
+        description="把 Markdown 简历一键渲染成 A4 PDF；另提供可选的工程管理、简历 PDF 导入与 JD 定制命令（startworkspace / import / tailor 等）。",
         epilog=EPILOG,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )

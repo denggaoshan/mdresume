@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import contextlib
 import copy
+import importlib.util
 import io
 import json
 import os
@@ -15,6 +16,8 @@ import sys
 import tempfile
 import threading
 import unittest
+import zipfile
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -34,6 +37,7 @@ except ImportError:  # pragma: no cover
 if HAS_YAML:
     from unittest.mock import patch
 
+    from mdresume.tailor import resume_import as resume_import_mod
     from mdresume.tailor.audit import (
         build_claim_items,
         extract_quantities,
@@ -61,10 +65,33 @@ if HAS_YAML:
         run_audit_from_dir,
         run_tailor,
     )
+    from mdresume.tailor.project import (
+        MANIFEST_NAME,
+        WORKSPACE_FORMAT,
+        WORKSPACE_FORMAT_VERSION,
+        collect_workspace_info,
+        create_workspace,
+        default_archive_name,
+        inspect_archive,
+        pack_workspace,
+        resolve_pack_output,
+        unpack_workspace,
+    )
+    from mdresume.tailor.resume_import import (
+        _extract_with_pdftotext,
+        _extract_with_pypdf,
+        backup_workspace_files,
+        extract_pdf_text,
+        merge_profiles,
+        validate_imported_resume,
+        workspace_has_content,
+    )
     from mdresume.tailor.render import render_match_markdown, render_resume_markdown
     from mdresume.tailor.schema import (
         SchemaError,
+        _parse_period_text,
         candidate_skill_catalog,
+        empty_me,
         format_period,
         normalize_me,
         normalize_project,
@@ -80,6 +107,7 @@ if HAS_YAML:
         discover_workspace,
         load_me,
         load_projects,
+        read_workspace_manifest,
         save_me,
         save_projects,
         unique_directory,
@@ -95,6 +123,7 @@ if HAS_YAML:
             match=None,
             draft=None,
             extract=None,
+            imported=None,
             semantic="supported",
             probe=True,
             fail_semantic=False,
@@ -103,6 +132,7 @@ if HAS_YAML:
             self.match = copy.deepcopy(match or SAMPLE_MATCH)
             self.draft = copy.deepcopy(draft or SAMPLE_DRAFT)
             self.extract = copy.deepcopy(extract or SAMPLE_EXTRACT)
+            self.imported = copy.deepcopy(imported or SAMPLE_IMPORTED)
             self.semantic = semantic
             self.probe_ok = probe
             self.fail_semantic = fail_semantic
@@ -130,6 +160,8 @@ if HAS_YAML:
                 data = {"verdicts": verdicts}
             elif "项目笔记" in system:
                 data = copy.deepcopy(self.extract)
+            elif "简历信息提取助手" in system:
+                data = copy.deepcopy(self.imported)
             else:  # pragma: no cover
                 raise AssertionError(f"未预期的提示词：{system[:60]}")
             if validator is not None:
@@ -305,6 +337,77 @@ SAMPLE_EXTRACT = {
     },
 }
 
+SAMPLE_IMPORTED = {
+    "me": {
+        "basics": {
+            "name": "林舟",
+            "subtitle": "北京 · 平台工程",
+            "contacts": ["138-0000-0000", "lin@example.com", {"text": "GitHub", "url": "https://github.com/example"}],
+        },
+        "education": [
+            {"school": "示例大学", "location": "北京", "degree": "计算机科学硕士", "period": "2017–2019"}
+        ],
+        "experiences": [
+            {
+                "id": "alpha",
+                "company": "甲公司",
+                "unit": "算力平台",
+                "role": "高级工程师",
+                "location": "北京",
+                "period": {"start": "2024-07", "end": "present"},
+                "overview": ["负责算力池规划与调度，服务千卡级 GPU 池。"],
+                "metrics": [{"label": "日任务吞吐", "value": "50 万 → 500 万"}],
+            },
+            {
+                "id": "beta",
+                "company": "乙公司",
+                "role": "软件工程师",
+                "location": "上海",
+                "period": {"start": "2020-02", "end": "2024-06"},
+                "overview": ["参与仿真调度系统建设。"],
+                "metrics": [],
+            },
+        ],
+        "skills": [
+            {"group": "语言", "items": ["Python", "Go"]},
+            {"group": "平台", "items": ["Kubernetes", "Prometheus"]},
+        ],
+        "honors": ["最佳新人奖"],
+    },
+    "projects": [
+        {
+            "id": "alpha-scheduler",
+            "name": "自研调度器",
+            "kind": "work",
+            "experience": "alpha",
+            "ownership": "led",
+            "summary": "面向仿真的自研任务调度器。",
+            "actions": [
+                "以自研调度器替代 K8s 默认调度，接管排队与优先级",
+                {"text": "参与监控告警规则建设", "ownership": "participated"},
+            ],
+            "results": ["排队吞吐提升"],
+            "metrics": [],
+            "tech": ["Kubernetes", "GPU"],
+            "themes": ["资源调度", "异构算力"],
+        },
+        {
+            "id": "oss-proxy",
+            "name": "llm-proxy",
+            "kind": "personal",
+            "ownership": "owned",
+            "period": {"start": "2025-01", "end": "present"},
+            "summary": "开源 LLM 代理。",
+            "actions": ["实现 OpenAI 兼容代理与流式转发"],
+            "results": ["GitHub 300 stars"],
+            "metrics": [],
+            "tech": ["Python", "FastAPI"],
+            "themes": ["LLM 网关"],
+            "links": [{"label": "GitHub", "url": "https://github.com/example/llm-proxy"}],
+        },
+    ],
+}
+
 SAMPLE_JD = (
     "岗位：平台工程高级工程师\n"
     "负责大规模 GPU 资源调度平台建设，要求熟悉 Kubernetes，具备监控告警体系经验；"
@@ -412,11 +515,19 @@ class SchemaTests(unittest.TestCase):
         for expected in ("id 只能包含", "ownership 只能是", "experience 引用了不存在", "actions 至少需要一条", "metrics[0].value", "links[0].url"):
             self.assertIn(expected, joined)
 
+        # 非工作项目 period 可省略（导入旧简历时无法确认时间），但会给出警告，简历中不显示时间
         personal = copy.deepcopy(SAMPLE_PROJECTS_RAW[2])
         personal.pop("period")
-        project, errors, _ = normalize_project(personal, "p", experience_ids={"alpha"})
+        project, errors, warnings = normalize_project(personal, "p", experience_ids={"alpha"})
+        self.assertEqual(errors, [])
+        self.assertEqual(project["id"], "oss-proxy")
+        self.assertNotIn("period", project)
+        self.assertTrue(any("没有 period" in w for w in warnings))
+        bad_period = copy.deepcopy(SAMPLE_PROJECTS_RAW[2])
+        bad_period["period"] = {"start": "2025-13", "end": "present"}
+        project, errors, _ = normalize_project(bad_period, "p", experience_ids={"alpha"})
         self.assertIsNone(project)
-        self.assertTrue(any("period 必填" in e for e in errors))
+        self.assertTrue(any("period.start" in e for e in errors))
 
         work_with_period_ok = copy.deepcopy(base)
         work_with_period_ok["period"] = {"start": "2024-07", "end": "present"}
@@ -999,9 +1110,14 @@ class StorageAndPipelineTests(unittest.TestCase):
         nested = self.ws_dir / "a" / "b"
         nested.mkdir(parents=True)
         self.assertEqual(discover_workspace(nested).root, self.ws_dir.resolve())
+        self.assertTrue(discover_workspace(nested).legacy)
         other = self.dir / "other"
         other.mkdir()
-        self.assertEqual(discover_workspace(other).root, other.resolve())
+        with self.assertRaises(MdResumeError) as ctx:
+            discover_workspace(other)
+        self.assertIn("startworkspace", str(ctx.exception))
+        self.assertFalse(discover_workspace(other, required=False).located)
+        self.assertEqual(discover_workspace(other, required=False).root, other.resolve())
         os.environ["MDRESUME_WORKSPACE"] = str(self.ws_dir)
         self.assertEqual(discover_workspace(other).root, self.ws_dir.resolve())
         me, errors, _ = load_me(ws)
@@ -1222,7 +1338,7 @@ class TailorCliTests(unittest.TestCase):
     def test_check_and_list(self):
         rc, out, err = run_cli(["check"])
         self.assertEqual(rc, 1)
-        self.assertIn("me.yaml", out)
+        self.assertIn("startworkspace", err)
         self._write_profile()
         rc, out, err = run_cli(["check"])
         self.assertEqual(rc, 0, out)
@@ -1282,9 +1398,11 @@ class TailorCliTests(unittest.TestCase):
         os.environ["EDITOR"] = "true"
         ws = Workspace(self.ws_dir)
         self.assertFalse(ws.me_path.exists())
+        rc, out, err = run_cli(["startworkspace", "demo", "."])
+        self.assertEqual(rc, 0, err)
+        self.assertTrue(ws.me_path.exists())
         rc, out, err = run_cli(["edit", "me"])
         self.assertEqual(rc, 1)
-        self.assertTrue(ws.me_path.exists())
         self.assertIn("me.basics.name", out)
 
     def test_add_interactive_with_existing_experience(self):
@@ -1511,6 +1629,718 @@ class TailorCliTests(unittest.TestCase):
         self.assertEqual(len(dirs), 1)
         self.assertTrue(dirs[0].name.startswith("示例科技-平台工程高级工程师-"))
         self.assertIn("输出目录", out)
+
+
+@unittest.skipUnless(HAS_YAML, "需要可选依赖 PyYAML")
+class ProjectLifecycleTests(unittest.TestCase):
+    def setUp(self):
+        self._env = snapshot_env()
+        clear_profile_env()
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        self._cwd = os.getcwd()
+        os.environ["MDRESUME_CONFIG_DIR"] = str(self.dir / "config")
+
+    def tearDown(self):
+        os.chdir(self._cwd)
+        restore_env(self._env)
+        self.tmp.cleanup()
+
+    def _populate(self, ws):
+        save_me(ws, sample_me())
+        save_projects(ws, sample_projects())
+
+    def _valid_manifest(self, name="x", version=None):
+        return json.dumps(
+            {
+                "format": WORKSPACE_FORMAT,
+                "version": WORKSPACE_FORMAT_VERSION if version is None else version,
+                "name": name,
+                "created_at": "2026-12-16T00:00:00",
+                "mdresume_version": "0.2.0",
+            },
+            ensure_ascii=False,
+        )
+
+    def test_create_workspace_and_discovery(self):
+        ws = create_workspace("my-resume", self.dir / "proj")
+        self.assertEqual(ws.workspace_name, "my-resume")
+        self.assertFalse(ws.legacy)
+        for name in ("mdresume.json", "me.yaml", "projects.yaml", ".gitignore"):
+            self.assertTrue((ws.root / name).is_file(), name)
+        self.assertTrue(ws.applications_dir.is_dir())
+        manifest = read_workspace_manifest(ws.root)
+        self.assertEqual(manifest["format"], WORKSPACE_FORMAT)
+        self.assertEqual(manifest["version"], WORKSPACE_FORMAT_VERSION)
+        self.assertEqual(manifest["name"], "my-resume")
+        self.assertIn("created_at", manifest)
+        me, errors, _ = load_me(ws)
+        self.assertEqual(me["experiences"], [])
+        self.assertEqual(errors, ["me.basics.name 不能为空（姓名）"])
+        projects, perrors, _ = load_projects(ws, me)
+        self.assertEqual((projects, perrors), ([], []))
+
+        nested = ws.root / "applications" / "deep"
+        nested.mkdir(parents=True)
+        found = discover_workspace(nested)
+        self.assertEqual(found.root, ws.root)
+        self.assertEqual(found.workspace_name, "my-resume")
+        self.assertFalse(found.legacy)
+        # 默认目录名等于工程名
+        os.chdir(self.dir)
+        ws2 = create_workspace("默认名")
+        self.assertEqual(ws2.root, (self.dir / "默认名").resolve())
+        self.assertEqual(discover_workspace(ws2.root).workspace_name, "默认名")
+
+    def test_create_workspace_refuses_existing_or_bad_name(self):
+        create_workspace("demo", self.dir / "exists")
+        with self.assertRaises(MdResumeError):
+            create_workspace("demo", self.dir / "exists")
+        not_a_dir = self.dir / "file.txt"
+        not_a_dir.write_text("x", encoding="utf-8")
+        with self.assertRaises(MdResumeError):
+            create_workspace("demo", not_a_dir)
+        for bad in ("", "  ", "a/b", "a\\b", ".."):
+            with self.assertRaises(MdResumeError):
+                create_workspace(bad, self.dir / "bad-target")
+        # 已存在的空目录可以使用
+        empty = self.dir / "empty"
+        empty.mkdir()
+        ws = create_workspace("demo", empty)
+        self.assertTrue((ws.root / "mdresume.json").is_file())
+
+    def test_startworkspace_cli_and_outside_project_errors(self):
+        os.chdir(self.dir)
+        for argv in (["check"], ["list"], ["pack"], ["edit"], ["info"]):
+            rc, out, err = run_cli(argv)
+            self.assertEqual(rc, 1, argv)
+            self.assertIn("startworkspace", err)
+            self.assertIn("mdresume 工程", err)
+        rc, out, err = run_cli(["startworkspace", "my-resume"])
+        self.assertEqual(rc, 0, err)
+        self.assertIn("已创建工程：my-resume", out)
+        self.assertIn("工程结构", out)
+        project_dir = self.dir / "my-resume"
+        self.assertTrue((project_dir / MANIFEST_NAME).is_file())
+        rc, out, err = run_cli(["startworkspace", "my-resume"])
+        self.assertEqual(rc, 1)
+        self.assertIn("已存在", err)
+        # info 可以在任意目录查看工程目录或归档
+        rc, out, err = run_cli(["info", str(project_dir)])
+        self.assertEqual(rc, 0, err)
+        self.assertIn("工程：my-resume", out)
+        self.assertIn("类型：mdresume 工程（格式 v1）", out)
+        os.chdir(project_dir)
+        rc, out, err = run_cli(["info"])
+        self.assertEqual(rc, 0, err)
+        self.assertIn("项目库：0 张项目卡", out)
+        rc, out, err = run_cli(["pack", "backup.zip"])
+        self.assertEqual(rc, 0, err)
+        archive = project_dir / "backup.zip"
+        self.assertTrue(archive.is_file())
+        self.assertIn("已打包工程：my-resume", out)
+        self.assertIn("mdresume unpack", out)
+        rc, out, err = run_cli(["info", str(archive)])
+        self.assertEqual(rc, 0, err)
+        self.assertIn("归档：", out)
+        self.assertIn("工程：my-resume（工程格式 v1）", out)
+        self.assertIn("包含：me.yaml、projects.yaml", out)
+        restore = self.dir / "restore"
+        restore.mkdir()
+        os.chdir(restore)
+        rc, out, err = run_cli(["unpack", str(archive)])
+        self.assertEqual(rc, 0, err)
+        self.assertTrue((restore / "my-resume" / MANIFEST_NAME).is_file())
+        self.assertIn("已读取工程：my-resume", out)
+        rc, out, err = run_cli(["unpack", str(archive)])
+        self.assertEqual(rc, 1)
+        self.assertIn("目标目录已存在", err)
+
+    def test_pack_and_unpack_roundtrip(self):
+        ws = create_workspace("travel", self.dir / "travel")
+        self._populate(ws)
+        app_dir = ws.applications_dir / "demo-app"
+        app_dir.mkdir()
+        (app_dir / "resume.md").write_text("# 林舟\n", encoding="utf-8")
+        (ws.applications_dir / "empty-dir").mkdir()
+        (ws.root / ".git").mkdir()
+        (ws.root / ".git" / "config").write_text("secret", encoding="utf-8")
+        (ws.root / "__pycache__").mkdir()
+        (ws.root / "__pycache__" / "x.pyc").write_bytes(b"pyc")
+        (ws.root / ".DS_Store").write_bytes(b"junk")
+        outside = self.dir / "outside.txt"
+        outside.write_text("outside", encoding="utf-8")
+        (ws.root / "link.txt").symlink_to(outside)
+
+        when = datetime(2026, 12, 16, 12, 0, 0)
+        expected_archive = self.dir / "travel-mdresume-20261216.zip"
+        self.assertEqual(default_archive_name(ws, when), "travel-mdresume-20261216.zip")
+        os.chdir(ws.root)
+        result = pack_workspace(ws, when=when)
+        self.assertEqual(result.archive, expected_archive.resolve())
+        self.assertGreater(result.files, 0)
+        self.assertIn("link.txt", result.skipped)
+        with zipfile.ZipFile(result.archive) as zf:
+            names = set(zf.namelist())
+        self.assertIn("travel/", names)
+        self.assertIn("travel/mdresume.json", names)
+        self.assertIn("travel/me.yaml", names)
+        self.assertIn("travel/projects.yaml", names)
+        self.assertIn("travel/applications/", names)
+        self.assertIn("travel/applications/empty-dir/", names)
+        self.assertIn("travel/applications/demo-app/resume.md", names)
+        self.assertIn("travel/.gitignore", names)
+        self.assertFalse(any(".git/" in n or "__pycache__" in n or n.endswith(".pyc") or n.endswith(".DS_Store") for n in names))
+        self.assertFalse(any("link.txt" in n for n in names))
+
+        info = inspect_archive(result.archive)
+        self.assertEqual(info["manifest"]["name"], "travel")
+        self.assertEqual(info["top_dir"], "travel")
+        self.assertTrue(info["has_me"] and info["has_projects"] and info["has_applications"])
+        self.assertEqual(info["files"], result.files)
+
+        # 解包到默认位置，并确认产物内容一致
+        restore = self.dir / "restore"
+        restore.mkdir()
+        os.chdir(restore)
+        dest = unpack_workspace(result.archive)
+        self.assertEqual(dest, (restore / "travel").resolve())
+        self.assertTrue((dest / "applications" / "demo-app" / "resume.md").is_file())
+        self.assertTrue((dest / "applications" / "empty-dir").is_dir())
+        self.assertFalse((dest / "link.txt").exists())
+        self.assertEqual(
+            (dest / "applications" / "demo-app" / "resume.md").read_text(encoding="utf-8"),
+            "# 林舟\n",
+        )
+        restored = discover_workspace(dest)
+        self.assertEqual(restored.workspace_name, "travel")
+        self.assertFalse(restored.legacy)
+        me, errors, _ = load_me(restored)
+        projects, perrors, _ = load_projects(restored, me)
+        self.assertEqual((errors, perrors), ([], []))
+        self.assertEqual(len(projects), 3)
+        self.assertEqual(me["basics"]["name"], "林舟")
+        # 解包后的工程可以直接继续操作
+        os.chdir(dest)
+        rc, out, err = run_cli(["list", "--json"])
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(len(json.loads(out)), 3)
+        rc, out, err = run_cli(["check"])
+        self.assertEqual(rc, 0, out)
+        # 解包后的子目录里也能通过向上查找找到工程
+        sub = dest / "applications" / "demo-app"
+        os.chdir(sub)
+        rc, out, err = run_cli(["pack", str(self.dir / "archives" / "again.zip")])
+        self.assertEqual(rc, 0, err)
+        self.assertTrue((self.dir / "archives" / "again.zip").is_file())
+
+        # 覆盖解压到已存在目录应失败；显式指定新目录可以
+        with self.assertRaises(MdResumeError):
+            unpack_workspace(result.archive, dest)
+        dest2 = unpack_workspace(result.archive, self.dir / "restored-explicit")
+        self.assertTrue((dest2 / MANIFEST_NAME).is_file())
+
+    def test_pack_output_path_forms(self):
+        ws = create_workspace("forms", self.dir / "forms")
+        self._populate(ws)
+        os.chdir(ws.root)
+        out_file = pack_workspace(ws, self.dir / "backups" / "custom.zip", when=datetime(2026, 1, 2))
+        self.assertEqual(out_file.archive, (self.dir / "backups" / "custom.zip").resolve())
+        self.assertTrue(out_file.archive.is_file())
+        out_dir = pack_workspace(ws, self.dir / "packed-dir", when=datetime(2026, 1, 2))
+        self.assertEqual(out_dir.archive.name, "forms-mdresume-20260102.zip")
+        self.assertTrue(out_dir.archive.is_file())
+        self.assertEqual(resolve_pack_output(ws, self.dir / "x.zip").name, "x.zip")
+        self.assertEqual(resolve_pack_output(ws, "some-dir", datetime(2026, 1, 2)).name, "forms-mdresume-20260102.zip")
+
+    def test_pack_legacy_workspace_injects_manifest(self):
+        legacy = self.dir / "legacy"
+        legacy.mkdir()
+        legacy_ws = Workspace(legacy)
+        save_me(legacy_ws, sample_me())
+        save_projects(legacy_ws, sample_projects())
+        os.chdir(legacy)
+        ws = discover_workspace()
+        self.assertTrue(ws.legacy)
+        self.assertEqual(ws.workspace_name, "legacy")
+        result = pack_workspace(ws, self.dir / "legacy.zip", when=datetime(2026, 12, 16))
+        with zipfile.ZipFile(result.archive) as zf:
+            names = set(zf.namelist())
+            manifest = json.loads(zf.read("legacy/mdresume.json").decode("utf-8"))
+        self.assertIn("legacy/me.yaml", names)
+        self.assertIn("legacy/projects.yaml", names)
+        self.assertEqual(manifest["format"], WORKSPACE_FORMAT)
+        self.assertEqual(manifest["name"], "legacy")
+        self.assertFalse((legacy / MANIFEST_NAME).exists())  # 不修改原目录
+        info = inspect_archive(result.archive)
+        self.assertTrue(info["has_me"] and info["has_projects"])
+        dest = unpack_workspace(result.archive, self.dir / "legacy-restored")
+        restored = discover_workspace(dest)
+        self.assertFalse(restored.legacy)
+        self.assertEqual(restored.workspace_name, "legacy")
+
+    def test_unpack_rejects_unsafe_or_invalid_archives(self):
+        def make_zip(name, entries):
+            path = self.dir / name
+            with zipfile.ZipFile(path, "w") as zf:
+                for item in entries:
+                    if isinstance(item, zipfile.ZipInfo):
+                        zf.writestr(item, "target")
+                    else:
+                        zf.writestr(item[0], item[1])
+            return path
+
+        manifest_name = "top/mdresume.json"
+        manifest = self._valid_manifest("top")
+        cases = {
+            "traversal.zip": [(manifest_name, manifest), ("top/../evil.txt", "x")],
+            "absolute.zip": [(manifest_name, manifest), ("/tmp/mdresume-evil.txt", "x")],
+            "backslash.zip": [(manifest_name, manifest), ("top\\evil.txt", "x")],
+            "multiple-tops.zip": [(manifest_name, manifest), ("other/file.txt", "x")],
+            "no-manifest.zip": [("top/me.yaml", "basics: {}\n")],
+            "wrong-format.zip": [(manifest_name, json.dumps({"format": "other", "version": 1, "name": "x"})), ("top/me.yaml", "basics: {}\n")],
+            "future-version.zip": [(manifest_name, self._valid_manifest("top", version=99)), ("top/me.yaml", "basics: {}\n")],
+            "bad-manifest-json.zip": [(manifest_name, "{bad json"), ("top/me.yaml", "basics: {}\n")],
+            "file-at-top.zip": [(manifest_name, manifest), ("top/extra", "x"), ("top/extra/child", "y")],
+        }
+        for name, entries in cases.items():
+            archive = make_zip(name, entries)
+            dest = self.dir / ("dest-" + name.replace(".zip", ""))
+            with self.assertRaises(MdResumeError, msg=name):
+                unpack_workspace(archive, dest)
+            self.assertFalse(dest.exists(), name)
+        self.assertFalse((self.dir / "evil.txt").exists())
+        self.assertFalse(Path("/tmp/mdresume-evil.txt").exists())
+
+        # 符号链接条目
+        link_info = zipfile.ZipInfo("top/link")
+        link_info.external_attr = (stat.S_IFLNK | 0o777) << 16
+        symlink_zip = make_zip("symlink.zip", [(manifest_name, manifest), link_info])
+        with self.assertRaises(MdResumeError) as ctx:
+            unpack_workspace(symlink_zip, self.dir / "dest-symlink")
+        self.assertIn("符号链接", str(ctx.exception))
+        self.assertFalse((self.dir / "dest-symlink").exists())
+
+        # 不是 zip 的文件
+        not_zip = self.dir / "not.zip"
+        not_zip.write_text("not a zip", encoding="utf-8")
+        with self.assertRaises(MdResumeError) as ctx:
+            unpack_workspace(not_zip, self.dir / "dest-not-zip")
+        self.assertIn("不是有效的 zip 归档", str(ctx.exception))
+        with self.assertRaises(MdResumeError):
+            unpack_workspace(self.dir / "missing.zip")
+
+        # 错误的元数据版本 / 格式信息
+        bad_fmt = make_zip("wrong-format-msg.zip", [(manifest_name, json.dumps({"format": "other", "version": 1, "name": "x"}))])
+        with self.assertRaises(MdResumeError) as ctx:
+            unpack_workspace(bad_fmt, self.dir / "dest-badfmt")
+        self.assertIn("不是 mdresume 工程元数据", str(ctx.exception))
+        future = make_zip("future-msg.zip", [(manifest_name, self._valid_manifest("top", version=99))])
+        with self.assertRaises(MdResumeError) as ctx:
+            unpack_workspace(future, self.dir / "dest-future")
+        self.assertIn("更新版本", str(ctx.exception))
+
+    def test_pack_inside_root_excludes_existing_archives(self):
+        ws = create_workspace("inside", self.dir / "inside")
+        self._populate(ws)
+        os.chdir(ws.root)
+        first = pack_workspace(ws, ws.root, when=datetime(2026, 12, 16))
+        self.assertEqual(first.archive, (ws.root / "inside-mdresume-20261216.zip").resolve())
+        self.assertTrue(first.archive.is_file())
+        second = pack_workspace(ws, self.dir / "elsewhere.zip", when=datetime(2026, 12, 17))
+        with zipfile.ZipFile(second.archive) as zf:
+            names = set(zf.namelist())
+        # 上一次的归档不在第二次归档里
+        self.assertFalse(any(n.endswith(".zip") for n in names), names)
+        self.assertTrue(first.archive.is_file())
+
+
+@unittest.skipUnless(HAS_YAML, "需要可选依赖 PyYAML")
+class ResumeImportTests(unittest.TestCase):
+    def setUp(self):
+        self._env = snapshot_env()
+        clear_profile_env()
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        self._cwd = os.getcwd()
+        os.environ["MDRESUME_CONFIG_DIR"] = str(self.dir / "config")
+        self.ws = create_workspace("import-ws", self.dir / "import-ws")
+        os.chdir(self.ws.root)
+
+    def tearDown(self):
+        os.chdir(self._cwd)
+        restore_env(self._env)
+        self.tmp.cleanup()
+
+    def test_parse_period_text(self):
+        self.assertEqual(_parse_period_text("2024.07 - 至今"), {"start": "2024-07", "end": "present"})
+        self.assertEqual(_parse_period_text("2024年7月至今"), {"start": "2024-07", "end": "present"})
+        self.assertEqual(_parse_period_text("2020/2 – 2024/6"), {"start": "2020-02", "end": "2024-06"})
+        self.assertEqual(_parse_period_text("2017–2019"), {"start": "2017", "end": "2019"})
+        self.assertEqual(_parse_period_text("2024-07-2025-06"), {"start": "2024-07", "end": "2025-06"})
+        self.assertEqual(_parse_period_text("2024.07 - present"), {"start": "2024-07", "end": "present"})
+        self.assertIsNone(_parse_period_text(""))
+        self.assertEqual(_parse_period_text("不是日期"), "不是日期")
+        self.assertEqual(_parse_period_text({"start": "2024", "end": "present"}), {"start": "2024", "end": "present"})
+
+    def test_validate_imported_resume(self):
+        out = validate_imported_resume(SAMPLE_IMPORTED)
+        self.assertEqual(out["me"]["basics"]["name"], "林舟")
+        self.assertEqual(len(out["me"]["experiences"]), 2)
+        self.assertEqual([p["id"] for p in out["projects"]], ["alpha-scheduler", "oss-proxy"])
+        out2 = validate_imported_resume(SAMPLE_IMPORTED)
+        self.assertEqual(out2["projects"][0]["actions"][1]["ownership"], "participated")
+        self.assertEqual(out2["projects"][1]["period"], {"start": "2025-01", "end": "present"})
+
+    def test_validate_imported_resume_coerces_aliases_and_period_strings(self):
+        raw = copy.deepcopy(SAMPLE_IMPORTED)
+        raw["me"]["experiences"][0]["period"] = "2024.07 - 至今"
+        raw["me"]["experiences"][1]["period"] = "2020年2月 – 2024年6月"
+        raw["projects"][0]["kind"] = "工作项目"
+        raw["projects"][0]["ownership"] = "主导"
+        raw["projects"][0]["period"] = "2024.07–至今"
+        raw["projects"][0]["actions"][0] = {"text": "以自研调度器替代 K8s 默认调度", "ownership": "负责"}
+        raw["projects"][1]["kind"] = "个人项目"
+        raw["projects"][1]["ownership"] = "负责"
+        raw["projects"][1]["period"] = "2025/1 - 至今"
+        out = validate_imported_resume(raw)
+        self.assertEqual(out["me"]["experiences"][0]["period"], {"start": "2024-07", "end": "present"})
+        self.assertEqual(out["me"]["experiences"][1]["period"], {"start": "2020-02", "end": "2024-06"})
+        self.assertEqual(out["projects"][0]["kind"], "work")
+        self.assertEqual(out["projects"][0]["ownership"], "led")
+        self.assertEqual(out["projects"][0]["period"], {"start": "2024-07", "end": "present"})
+        self.assertEqual(out["projects"][0]["actions"][0]["ownership"], "owned")
+        self.assertEqual(out["projects"][1]["kind"], "personal")
+        self.assertEqual(out["projects"][1]["ownership"], "owned")
+        self.assertEqual(out["projects"][1]["period"], {"start": "2025-01", "end": "present"})
+
+    def test_validate_imported_resume_allows_missing_personal_period_with_warning(self):
+        raw = copy.deepcopy(SAMPLE_IMPORTED)
+        raw["projects"][1].pop("period")
+        out = validate_imported_resume(raw)
+        self.assertNotIn("period", out["projects"][1])
+        self.assertTrue(any("没有 period" in w for w in out["warnings"]))
+
+    def test_validate_imported_resume_errors(self):
+        with self.assertRaises(ValueError):
+            validate_imported_resume([])
+        with self.assertRaises(ValueError):
+            validate_imported_resume({"projects": []})
+        raw = copy.deepcopy(SAMPLE_IMPORTED)
+        raw["me"]["basics"]["name"] = ""
+        with self.assertRaises(ValueError) as ctx:
+            validate_imported_resume(raw)
+        self.assertIn("basics.name", str(ctx.exception))
+        raw = copy.deepcopy(SAMPLE_IMPORTED)
+        raw["projects"][0]["experience"] = "ghost"
+        with self.assertRaises(ValueError) as ctx:
+            validate_imported_resume(raw)
+        self.assertIn("ghost", str(ctx.exception))
+        raw = copy.deepcopy(SAMPLE_IMPORTED)
+        raw["projects"][1]["id"] = "alpha-scheduler"
+        with self.assertRaises(ValueError) as ctx:
+            validate_imported_resume(raw)
+        self.assertIn("id 重复", str(ctx.exception))
+        raw = copy.deepcopy(SAMPLE_IMPORTED)
+        raw["projects"][0]["kind"] = "weird"
+        with self.assertRaises(ValueError):
+            validate_imported_resume(raw)
+
+    def test_merge_profiles_into_empty_workspace(self):
+        self.assertFalse(workspace_has_content(self.ws))
+        imported = validate_imported_resume(SAMPLE_IMPORTED)
+        current_me, errors, _ = load_me(self.ws, allow_missing=True)
+        self.assertTrue(errors)
+        merged_me, merged_projects, stats = merge_profiles(current_me, [], imported["me"], imported["projects"])
+        self.assertEqual(merged_me["basics"]["name"], "林舟")
+        self.assertEqual(len(merged_me["experiences"]), 2)
+        self.assertEqual(len(merged_projects), 2)
+        self.assertEqual(stats["projects_added"], 2)
+        self.assertEqual(stats["experiences_added"], 2)
+        self.assertEqual(stats["basics_filled"], 2)  # 空模板的 name 和 subtitle 都被补上
+        self.assertEqual(stats["contacts_added"], 3)
+        # 保存后工程算“有内容”
+        save_me(self.ws, merged_me)
+        save_projects(self.ws, merged_projects)
+        self.assertTrue(workspace_has_content(self.ws))
+
+    def test_merge_profiles_preserves_existing_and_adds_new(self):
+        current_me = sample_me()
+        current_me["basics"]["subtitle"] = "已有定位"
+        current_me["basics"]["contacts"] = ["已有联系方式"]
+        current_me["skills"].append({"group": "现有分组", "items": ["已有技能"]})
+        current_me["experiences"] = [e for e in current_me["experiences"] if e["id"] != "beta"]
+        current_projects = sample_projects()[:1]  # 已有 alpha-scheduler
+
+        imported = copy.deepcopy(SAMPLE_IMPORTED)
+        imported["me"]["basics"]["name"] = "不应覆盖的姓名"
+        imported["me"]["basics"]["subtitle"] = "来自 PDF 的定位"
+        imported["me"]["basics"]["contacts"] = ["lin@example.com", "138-0000-0000"]
+        imported["me"]["skills"].append({"group": "现有分组", "items": ["新增技能"]})
+        imported["me"]["skills"].append({"group": "云原生", "items": ["Helm"]})
+        imported["me"]["honors"].append("新荣誉")
+        imported["projects"].append(
+            {
+                "id": "new-project",
+                "name": "新项目",
+                "kind": "work",
+                "experience": "alpha",
+                "ownership": "core",
+                "summary": "新增的工作项目。",
+                "actions": ["完成一项新工作"],
+                "results": [],
+                "metrics": [],
+                "tech": [],
+                "themes": [],
+            }
+        )
+        imported_norm = validate_imported_resume(imported)
+        merged_me, merged_projects, stats = merge_profiles(
+            current_me, current_projects, imported_norm["me"], imported_norm["projects"]
+        )
+        self.assertEqual(merged_me["basics"]["name"], "林舟")  # 已有非空字段不被覆盖
+        self.assertEqual(merged_me["basics"]["subtitle"], "已有定位")
+        self.assertIn("已有联系方式", merged_me["basics"]["contacts"])
+        self.assertIn("lin@example.com", merged_me["basics"]["contacts"])
+        self.assertEqual(stats["basics_filled"], 0)
+        self.assertEqual(stats["experiences_added"], 1)  # beta
+        self.assertEqual(stats["experiences_skipped"], 1)  # alpha 保留已有
+        self.assertEqual(stats["projects_skipped"], 1)  # alpha-scheduler 已存在
+        self.assertEqual(stats["projects_added"], 2)  # oss-proxy + new-project
+        self.assertIn("new-project", [p["id"] for p in merged_projects])
+        skill_map = {g["group"]: g["items"] for g in merged_me["skills"]}
+        self.assertEqual(skill_map["现有分组"], ["已有技能", "新增技能"])
+        self.assertEqual(skill_map["云原生"], ["Helm"])
+        self.assertEqual(skill_map["语言"], ["Python", "Go"])
+        self.assertIn("新荣誉", merged_me["honors"])
+        self.assertIn("最佳新人奖", merged_me["honors"])
+        self.assertEqual(stats["skills_added"], 2)  # 现有分组里的“新增技能” + 新分组“云原生”里的 Helm
+        self.assertEqual(stats["honors_added"], 1)
+
+    def test_workspace_has_content_detects_template_vs_data(self):
+        self.assertFalse(workspace_has_content(self.ws))
+        (self.ws.me_path).write_text("basics:\n  name: ''\neducation: []\n", encoding="utf-8")
+        self.assertFalse(workspace_has_content(self.ws))
+        (self.ws.me_path).write_text("basics:\n  name: 某人\n", encoding="utf-8")
+        self.assertTrue(workspace_has_content(self.ws))
+
+    def test_extract_pdf_text_from_real_example(self):
+        pdf = ROOT / "examples" / "resume.pdf"
+        self.assertTrue(pdf.is_file())
+        text = extract_pdf_text(pdf)
+        self.assertGreater(len(text), 100)
+        self.assertTrue("张三" in text or "zhangsan" in text or "Python" in text, text[:200])
+        # 不是 PDF
+        fake = self.dir / "fake.pdf"
+        fake.write_text("not a pdf", encoding="utf-8")
+        with self.assertRaises(MdResumeError) as ctx:
+            extract_pdf_text(fake)
+        self.assertIn("不是有效的 PDF", str(ctx.exception))
+        with self.assertRaises(MdResumeError):
+            extract_pdf_text(self.dir / "missing.pdf")
+        with self.assertRaises(MdResumeError):
+            extract_pdf_text(self.dir)
+
+    def test_extract_pdf_text_uses_pdftotext_and_cleans_output(self):
+        pdf = self.dir / "sample.pdf"
+        pdf.write_bytes(b"%PDF-1.4\nhello")
+        completed = __import__("subprocess").CompletedProcess(
+            args=[], returncode=0, stdout="  Hello Resume\r\n\r\n\r\n\r\n第二行  \r\n\r\n".encode("utf-8"), stderr=b""
+        )
+        with patch.object(resume_import_mod.shutil, "which", return_value="/usr/bin/pdftotext"):
+            with patch.object(resume_import_mod.subprocess, "run", return_value=completed) as run_mock:
+                text = extract_pdf_text(pdf)
+        self.assertEqual(text, "Hello Resume\n\n第二行")
+        cmd = run_mock.call_args[0][0]
+        self.assertEqual(cmd[1:4], ["-layout", "-enc", "UTF-8"])
+        self.assertEqual(cmd[-1], "-")
+
+    def test_extract_pdf_text_error_paths(self):
+        pdf = self.dir / "sample.pdf"
+        pdf.write_bytes(b"%PDF-1.4\nhello")
+        with patch.object(resume_import_mod, "_extract_with_pdftotext", return_value=("", "未找到 pdftotext")):
+            with patch.object(resume_import_mod, "_extract_with_pypdf", return_value=("", "未安装 pypdf")):
+                with self.assertRaises(MdResumeError) as ctx:
+                    extract_pdf_text(pdf)
+        self.assertIn("未找到 pdftotext", str(ctx.exception))
+        self.assertIn("pypdf", str(ctx.exception))
+        with patch.object(resume_import_mod, "_extract_with_pdftotext", return_value=("", "pdftotext 没有提取到文本")):
+            with patch.object(resume_import_mod, "_extract_with_pypdf", return_value=("", "pypdf 没有提取到文本")):
+                with self.assertRaises(MdResumeError) as ctx:
+                    extract_pdf_text(pdf)
+        self.assertIn("扫描件", str(ctx.exception))
+        self.assertIn("OCR", str(ctx.exception))
+
+    @unittest.skipUnless(importlib.util.find_spec("pypdf") is not None, "需要 pypdf（tailor extra）测试回退路径")
+    def test_extract_pdf_text_pypdf_fallback(self):
+        pdf = ROOT / "examples" / "resume.pdf"
+        with patch.object(resume_import_mod, "_extract_with_pdftotext", return_value=("", "未找到 pdftotext")):
+            text = extract_pdf_text(pdf)
+            direct = _extract_with_pypdf(pdf)[0]
+        self.assertGreater(len(text), 100)
+        self.assertGreater(len(direct), 100)
+
+    def test_backup_workspace_files(self):
+        backups = backup_workspace_files(self.ws)
+        names = sorted(p.name for p in backups)
+        self.assertTrue(any(n.startswith("me.yaml.bak-") for n in names))
+        self.assertTrue(any(n.startswith("projects.yaml.bak-") for n in names))
+        self.assertEqual(len(backups), 2)
+        for path in backups:
+            self.assertTrue(path.is_file())
+
+
+@unittest.skipUnless(HAS_YAML, "需要可选依赖 PyYAML")
+class ImportCliTests(unittest.TestCase):
+    def setUp(self):
+        self._env = snapshot_env()
+        clear_profile_env()
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        self._cwd = os.getcwd()
+        self.ws_dir = self.dir / "ws"
+        self.ws_dir.mkdir()
+        os.environ["MDRESUME_CONFIG_DIR"] = str(self.dir / "config")
+        os.environ[ENV_BASE_URL] = "http://fake.local/v1"
+        os.environ[ENV_MODEL] = "fake-model"
+        os.environ[ENV_API_KEY] = "fake-key"
+        os.chdir(self.ws_dir)
+        self.ws = create_workspace("import-demo", self.ws_dir)
+        os.chdir(self.ws.root)
+        (self.ws.root / "resume.pdf").write_bytes(b"%PDF-1.4 fake")
+        self.fake = FakeLLM()
+
+    def tearDown(self):
+        os.chdir(self._cwd)
+        restore_env(self._env)
+        self.tmp.cleanup()
+
+    def _run_import(self, argv):
+        with patch("mdresume.tailor.cli.LLMClient", lambda config: self.fake):
+            with patch("mdresume.tailor.cli.extract_pdf_text", return_value="林舟 的简历文本"):
+                return run_cli(argv)
+
+    def test_import_into_fresh_workspace(self):
+        rc, out, err = self._run_import(["import", "resume.pdf", "--yes"])
+        self.assertEqual(rc, 0, err)
+        self.assertIn("已从简历 PDF 提取", out)
+        self.assertIn("提取结果预览：合并进当前工程", out)
+        self.assertIn("alpha-scheduler", out)
+        self.assertIn("已写入个人资料", out)
+        self.assertEqual(len(self.fake.calls), 1)
+        self.assertIn("简历信息提取助手", self.fake.calls[0]["system"])
+        self.assertIn("林舟 的简历文本", self.fake.calls[0]["user"])
+        # 备份了空模板
+        backups = list(self.ws.root.glob("me.yaml.bak-*"))
+        self.assertEqual(len(backups), 1)
+        rc, out, err = run_cli(["check"])
+        self.assertEqual(rc, 0, out)
+        rc, out, err = run_cli(["list", "--json"])
+        self.assertEqual([p["id"] for p in json.loads(out)], ["alpha-scheduler", "oss-proxy"])
+        me, errors, _ = load_me(discover_workspace(self.ws.root))
+        self.assertEqual(errors, [])
+        self.assertEqual(me["basics"]["name"], "林舟")
+
+    def test_import_requires_yes_in_noninteractive(self):
+        rc, out, err = self._run_import(["import", "resume.pdf"])
+        self.assertEqual(rc, 1)
+        self.assertIn("--yes", err)
+        # 已调用模型得到预览，但尚未写入
+        me, errors, _ = load_me(self.ws, allow_missing=True)
+        self.assertTrue(errors)
+        self.assertFalse(workspace_has_content(self.ws))
+
+    def test_import_merge_then_replace(self):
+        rc, out, err = self._run_import(["import", "resume.pdf", "--yes"])
+        self.assertEqual(rc, 0, err)
+        # 再次导入：合并模式不重复添加
+        rc, out, err = self._run_import(["import", "resume.pdf", "--yes"])
+        self.assertEqual(rc, 0, err)
+        self.assertIn("跳过重复经历 2 段、重复项目 2 张", out)
+        rc, out, err = run_cli(["list", "--json"])
+        self.assertEqual(len(json.loads(out)), 2)
+        me, errors, _ = load_me(self.ws)
+        self.assertEqual(len(me["experiences"]), 2)
+        # 先在工程里加入额外内容，再 --replace 覆盖
+        me["basics"]["name"] = "旧名字"
+        save_me(self.ws, me)
+        save_projects(self.ws, sample_projects()[:1] + [dict(sample_projects()[2], id="extra-project")])
+        backups_before = len(list(self.ws.root.glob("me.yaml.bak-*")))
+        self.fake = FakeLLM()
+        rc, out, err = self._run_import(["import", "resume.pdf", "--replace", "--yes"])
+        self.assertEqual(rc, 0, err)
+        self.assertIn("覆盖写入当前工程", out)
+        self.assertIn("已备份原文件", out)
+        self.assertGreater(len(list(self.ws.root.glob("me.yaml.bak-*"))), backups_before)
+        me, errors, _ = load_me(self.ws)
+        self.assertEqual(me["basics"]["name"], "林舟")
+        rc, out, err = run_cli(["list", "--json"])
+        ids = [p["id"] for p in json.loads(out)]
+        self.assertEqual(ids, ["alpha-scheduler", "oss-proxy"])
+
+    def test_import_merge_keeps_existing_name_and_adds_new_project(self):
+        rc, out, err = self._run_import(["import", "resume.pdf", "--yes"])
+        self.assertEqual(rc, 0, err)
+        me, _, _ = load_me(self.ws)
+        me["basics"]["name"] = "已有姓名"
+        save_me(self.ws, me)
+        imported = copy.deepcopy(SAMPLE_IMPORTED)
+        imported["projects"].append(
+            {
+                "id": "new-imported",
+                "name": "新导入项目",
+                "kind": "work",
+                "experience": "alpha",
+                "ownership": "core",
+                "summary": "新增导入的项目。",
+                "actions": ["新增一条真实动作"],
+                "results": [],
+                "metrics": [],
+                "tech": [],
+                "themes": [],
+            }
+        )
+        self.fake = FakeLLM(imported=imported)
+        rc, out, err = self._run_import(["import", "resume.pdf", "--yes"])
+        self.assertEqual(rc, 0, err)
+        self.assertIn("新增经历 0 段、项目 1 张", out)
+        self.assertIn("跳过重复经历 2 段、重复项目 2 张", out)
+        me, _, _ = load_me(self.ws)
+        self.assertEqual(me["basics"]["name"], "已有姓名")
+        rc, out, err = run_cli(["list", "--json"])
+        self.assertIn("new-imported", [p["id"] for p in json.loads(out)])
+
+    def test_import_requires_workspace_and_model(self):
+        os.chdir(self.dir)
+        with patch("mdresume.tailor.cli.LLMClient", lambda config: self.fake):
+            with patch("mdresume.tailor.cli.extract_pdf_text", return_value="text"):
+                rc, out, err = run_cli(["import", str(self.ws.root / "resume.pdf"), "--yes"])
+        self.assertEqual(rc, 1)
+        self.assertIn("startworkspace", err)
+
+        os.chdir(self.ws.root)
+        for key in (ENV_BASE_URL, ENV_MODEL, ENV_API_KEY):
+            os.environ.pop(key, None)
+        rc, out, err = run_cli(["import", "resume.pdf", "--yes"])
+        self.assertEqual(rc, 1)
+        self.assertIn("mdresume connect", err)
+
+    def test_import_refuses_merge_when_existing_project_invalid(self):
+        # 写入一个校验失败的 projects.yaml，确认默认合并前会拒绝
+        self.ws.me_path.write_text("basics:\n  name: 林舟\n", encoding="utf-8")
+        self.ws.projects_path.write_text(
+            "projects:\n  - id: bad\n    name: x\n    kind: work\n    experience: ghost\n    summary: s\n    actions: [a]\n",
+            encoding="utf-8",
+        )
+        rc, out, err = self._run_import(["import", "resume.pdf", "--yes"])
+        self.assertEqual(rc, 1)
+        self.assertIn("无法安全合并", err)
+        self.assertEqual(len(self.fake.calls), 0)  # 没调用模型
+        # --replace 可以覆盖
+        self.fake = FakeLLM()
+        rc, out, err = self._run_import(["import", "resume.pdf", "--replace", "--yes"])
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(run_cli(["check"])[0], 0)
 
 
 if __name__ == "__main__":

@@ -39,7 +39,7 @@ PAGE_SUMMARY_BUDGET = {1: 2, 2: 3}
 
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 PERIOD_RE = re.compile(r"^\d{4}(?:-(?:0[1-9]|1[0-2]))?$")
-_PRESENT_WORDS = {"present", "now", "至今", "现在", "目前"}
+_PRESENT_WORDS = {"present", "now", "至今", "现在", "目前", "今"}
 _SOURCE_RE = re.compile(r"^(summary|bg|background|[arm]\d+)$", re.I)
 
 TEXT_FIELDS = (
@@ -460,7 +460,9 @@ def normalize_project(
     elif exp_id:
         errors.append(f"{path}.experience 只有 work 类型项目才能填写")
 
-    period = normalize_period(raw.get("period"), path, errors, required=(kind != "work" and kind in KINDS))
+    period = normalize_period(raw.get("period"), path, errors, required=False)
+    if kind in KINDS and kind != "work" and period is None:
+        warnings.append(f"{path} 非工作项目没有 period，简历中将不显示时间（建议补充）")
 
     summary = _clean_optional_text(raw.get("summary"))
     if not summary:
@@ -1051,20 +1053,47 @@ def validate_extracted_project(
     return result
 
 
-def _parse_period_text(text: str) -> Any:
-    """把 LLM 可能给出的 '2024.07 - 至今' 尽量拆成 period 映射；失败则原样返回交给校验报错。"""
+def _normalize_period_token(token: str) -> str | None:
+    """把 '2024.07' / '2024年7月' / '2024/7' / '2024' 规范为 YYYY-MM 或 YYYY。"""
+    raw = token.strip()
+    m = re.match(r"^(\d{4})(?:\s*[.\-/年]\s*(\d{1,2})\s*月?)?$", raw)
+    if not m:
+        return None
+    year = m.group(1)
+    month = m.group(2)
+    if not month:
+        return year
+    month_num = int(month)
+    if not 1 <= month_num <= 12:
+        return None
+    return f"{year}-{month_num:02d}"
+
+
+def _parse_period_text(text: Any) -> Any:
+    """把 LLM 可能给出的 '2024.07 - 至今' / '2024年7月至今' 尽量拆成 period 映射；失败则原样返回。"""
+    if not isinstance(text, str):
+        return text
     raw = text.strip()
     if not raw:
         return None
-    if not isinstance(raw, str):
-        return raw
-    # 已经是映射或解析失败时交给 normalize_period 报错
-    m = re.match(r"^\s*(\d{4}(?:[.\-/]\d{1,2})?)\s*(?:–|—|-|~|至)\s*(\d{4}(?:[.\-/]\d{1,2})?|至今|现在|今|present|now)\s*$", raw, re.I)
+    date_token = r"\d{4}(?:\s*[.\-/年]\s*\d{1,2}\s*月?)?"
+    present_token = r"至今|现在|目前|今|present|now"
+    m = re.match(
+        r"^\s*(" + date_token + r")\s*(?:–|—|-|~|～|至)\s*(" + date_token + r"|" + present_token + r")\s*$",
+        raw,
+        re.I,
+    )
     if not m:
         return raw
-    start = re.sub(r"[.\/]", "-", m.group(1))
+    start = _normalize_period_token(m.group(1))
+    if start is None:
+        return raw
     end_raw = m.group(2)
-    end = "present" if end_raw.lower() in _PRESENT_WORDS else re.sub(r"[.\/]", "-", end_raw)
+    if end_raw.strip().lower() in _PRESENT_WORDS:
+        return {"start": start, "end": "present"}
+    end = _normalize_period_token(end_raw)
+    if end is None:
+        return raw
     return {"start": start, "end": end}
 
 
