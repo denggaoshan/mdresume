@@ -20,9 +20,6 @@ from .schema import (
 )
 
 _COMPOUND_UNITS = (
-    "万核",
-    "千卡",
-    "百卡",
     "个月",
     "分钟",
     "小时",

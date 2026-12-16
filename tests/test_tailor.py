@@ -660,7 +660,7 @@ class AuditTests(unittest.TestCase):
     def test_quantities_extraction(self):
         self.assertEqual(extract_quantities("从 50 万提升到 500 万，利用率约 20% → 40%+"), {"50万", "500万", "20%", "40%+"})
         self.assertEqual(extract_quantities("P0 异常 30 分钟内发现，K8s 与 GPT-4"), {"30分钟"})
-        self.assertEqual(extract_quantities("覆盖 10 万核 CPU 与 20% 资源"), {"10万核", "20%"})
+        self.assertEqual(extract_quantities("覆盖 100 GB 内存与 20% 资源"), {"100gb", "20%"})
         self.assertEqual(extract_quantities("2024.07 – 至今"), {"2024.07"})
 
     def test_tech_tokens_extraction(self):
