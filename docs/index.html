@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>mdresume — Markdown 简历渲染与 JD 定制</title>
-  <meta name="description" content="mdresume：把 Markdown 简历一键渲染成 A4 PDF；也可以创建一个人的简历工程，维护项目库，从已有简历 PDF 导入资料，输入 JD 自动生成针对性简历并做事实审计。">
+  <title>mdresume — Markdown 简历一键生成 PDF，按 JD 定制针对性简历</title>
+  <meta name="description" content="mdresume 是一个命令行工具：把 Markdown 简历渲染成 A4 PDF（4 种内置风格）；也可以创建一个简历工程，从已有简历 PDF 导入或手动维护项目库，输入岗位 JD 自动生成针对性简历并做事实审计。">
   <meta name="theme-color" content="#10201c">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="mdresume — Markdown 简历渲染与 JD 定制">
-  <meta property="og:description" content="一个人的简历信息就是一个工程：从 PDF 导入、维护项目库、按 JD 定制出 PDF，还能整体打包迁移，把每句话追溯到事实来源。">
+  <meta property="og:title" content="mdresume — Markdown 简历一键生成 PDF，按 JD 定制针对性简历">
+  <meta property="og:description" content="基础用法：Markdown 简历一键渲染成 4 种风格的 A4 PDF。进阶用法：导入简历或手动录入项目库，输入不同 JD，自动生成不同的定制简历。">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d6b5b'/%3E%3Cpath d='M9 7h10l4 4v14H9z' fill='%23f6f4ef'/%3E%3Cpath d='M19 7v4h4' fill='%23c9ded7'/%3E%3Cpath d='M12.5 15.5h7M12.5 19h7M12.5 22.5h4.5' stroke='%230d6b5b' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -25,9 +25,9 @@
       </a>
 
       <nav class="site-nav" aria-label="页面目录">
-        <a href="#start" data-nav="start">快速开始</a>
+        <a href="#basic" data-nav="basic">基础用法</a>
+        <a href="#advanced" data-nav="advanced">进阶用法</a>
         <a href="#workspace" data-nav="workspace">工程</a>
-        <a href="#tailor" data-nav="tailor">JD 定制</a>
         <a href="#commands" data-nav="commands">命令</a>
         <a href="#project-card" data-nav="project-card">项目卡</a>
         <a href="#audit" data-nav="audit">审计</a>
@@ -51,14 +51,14 @@
       <div class="hero-glow hero-glow-b" aria-hidden="true"></div>
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>工程 · PDF 导入 · JD 定制 · 事实审计</p>
-          <h1>把简历写成 <span class="mark">Markdown</span>，<br>把针对性交给 <span class="mark">mdresume</span>。</h1>
-          <p class="lead">一个人的简历信息就是一个<strong>工程</strong>：把 Markdown 渲染成 A4 PDF，或从已有简历 PDF 导入资料、维护项目库；输入 JD，自动匹配、选材、改写、生成针对性简历，并把每句话都追溯到事实来源。工程还能整体打包、迁移、读取。</p>
+          <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>mdresume · 简历 Markdown 渲染 + JD 定制</p>
+          <h1>写一份 <span class="mark">Markdown 简历</span>，<br>一键生成 PDF；<br>输入 JD，自动生成<span class="mark">针对性简历</span>。</h1>
+          <p class="lead">mdresume 是一个命令行工具，分两种用法：<strong>基础用法</strong>把 Markdown 简历渲染成 A4 PDF，内置 4 种风格；<strong>进阶用法</strong>是建一个简历工程，把经历维护成项目库，输入岗位 JD 后自动挑选、改写、生成定制简历，并检查每条内容是否有事实依据。</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#start">开始使用
+            <a class="btn btn-primary" href="#basic">看基础用法：Markdown → PDF
               <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </a>
-            <a class="btn btn-ghost" href="#tailor">按 JD 定制简历</a>
+            <a class="btn btn-ghost" href="#advanced">看进阶用法：JD → 定制简历</a>
           </div>
           <ul class="meta-pills" aria-label="项目信息">
             <li>Python ≥ 3.9</li>
@@ -68,171 +68,380 @@
           </ul>
         </div>
 
-        <div class="hero-visual" aria-label="使用示例">
+        <div class="hero-visual" aria-label="两种用法示例">
           <div class="terminal">
             <div class="terminal-bar">
               <span class="tdot tdot-red"></span><span class="tdot tdot-amber"></span><span class="tdot tdot-green"></span>
-              <span class="terminal-title">~/job-search</span>
+              <span class="terminal-title">~/my-resume</span>
             </div>
-            <pre data-no-copy><code><span class="t-prompt">$</span> mdresume startworkspace my-resume
-<span class="t-ok">✓</span> mdresume.json  me.yaml  projects.yaml
+            <pre data-no-copy><code><span class="t-dim"># 基础用法：Markdown → PDF</span>
+<span class="t-prompt">$</span> mdresume resume.md --theme mono
+<span class="t-ok">✓</span> resume.pdf
 
-<span class="t-prompt">$</span> cd my-resume
-<span class="t-prompt">$</span> mdresume import resume.pdf --yes
-<span class="t-ok">✓</span> 从 PDF 提取资料并录入当前工程
-
+<span class="t-dim"># 进阶用法：建工程 → 项目库 → 按 JD 出简历</span>
+<span class="t-prompt">$</span> mdresume startworkspace dgs-resume
+<span class="t-prompt">$</span> cd dgs-resume
+<span class="t-prompt">$</span> mdresume import old-resume.pdf --yes
 <span class="t-prompt">$</span> mdresume tailor jd.txt --pages 2
-<span class="t-ok">✓</span> resume.md    resume.pdf
-<span class="t-ok">✓</span> match.md     audit.md
-<span class="t-dim">输出：applications/示例科技-平台工程师-20261216/</span></code></pre>
+<span class="t-ok">✓</span> resume.pdf  match.md  audit.md</code></pre>
           </div>
 
           <div class="audit-float" aria-hidden="true">
             <div class="audit-head">
               <span class="audit-dot"></span>
-              <strong>事实审计</strong>
-              <span class="audit-file">audit.md</span>
+              <strong>针对不同 JD</strong>
+              <span class="audit-file">applications/</span>
             </div>
             <div class="audit-row">
-              <span>数字 <code>50 万 → 500 万</code></span>
-              <span class="chip ok">有依据</span>
+              <span>JD A · 平台调度方向</span>
+              <span class="chip ok">强调调度 / K8s</span>
             </div>
             <div class="audit-row">
-              <span>技术词 <code>Kubernetes</code></span>
-              <span class="chip ok">在资料库</span>
+              <span>JD B · Agent 方向</span>
+              <span class="chip ok">强调 Agent / MCP</span>
             </div>
             <div class="audit-row">
-              <span>语义核查 <code>bullet-1</code></span>
-              <span class="chip ok">supported</span>
+              <span>同一份项目库，不同简历</span>
+              <span class="chip ok">每条可追溯</span>
             </div>
           </div>
         </div>
       </div>
 
       <div class="container">
-        <dl class="stats" aria-label="项目要点">
-          <div><dt>0</dt><dd>核心渲染运行时依赖</dd></div>
-          <div><dt>4</dt><dd>内置 PDF 主题</dd></div>
-          <div><dt>2</dt><dd>层事实审计：规则 + 语义</dd></div>
-          <div><dt>14</dt><dd>个工程 / 导入 / 定制子命令</dd></div>
-          <div><dt>1</dt><dd>一个人的全部简历资料</dd></div>
-        </dl>
+        <div class="promise-grid" aria-label="mdresume 能做什么">
+          <div class="promise-card">
+            <span class="promise-kicker">输入</span>
+            <strong>Markdown 或简历 PDF</strong>
+            <p>从零写 Markdown，或直接导入已有的简历 PDF</p>
+          </div>
+          <div class="promise-card">
+            <span class="promise-kicker">基础用法</span>
+            <strong>一条命令生成 A4 PDF</strong>
+            <p>4 种内置风格，同一份内容随时换排版</p>
+          </div>
+          <div class="promise-card">
+            <span class="promise-kicker">整理</span>
+            <strong>经历变成项目库</strong>
+            <p>每段项目写一次、存成卡片，反复组合使用</p>
+          </div>
+          <div class="promise-card">
+            <span class="promise-kicker">进阶用法</span>
+            <strong>不同 JD，不同简历</strong>
+            <p>同一份项目库，按岗位自动挑重点、换措辞</p>
+          </div>
+          <div class="promise-card">
+            <span class="promise-kicker">底线</span>
+            <strong>每条内容有据可查</strong>
+            <p>数字、技术、职责级别都要能追溯到事实来源</p>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- QUICK START -->
-    <section id="start" class="section">
+    <!-- BASIC -->
+    <section id="basic" class="section">
       <div class="container">
         <div class="section-head">
-          <p class="eyebrow">01 / 快速开始</p>
-          <h2>两条路径，按需选择</h2>
-          <p class="section-lead">只想要 Markdown → PDF，安装核心包就够了；想创建简历工程、从已有 PDF 导入并按 JD 定制简历，再加一个 <code>tailor</code> extra，并配置任意 OpenAI 兼容接口。</p>
+          <p class="eyebrow">01 / 基础用法 · Markdown → PDF</p>
+          <h2>一份 Markdown，四种 PDF 风格</h2>
+          <p class="section-lead">不需要模型，也不需要 API Key。写好一份普通 Markdown，运行一条命令就得到 A4 PDF；同一份内容只换 <code>--theme</code>，就能切换不同风格的排版。</p>
         </div>
 
-        <div class="path-grid">
-          <article class="path-card">
-            <div class="card-top">
-              <span class="tag">基础用法</span>
-              <span class="tag tag-ghost">无需模型</span>
+        <div class="compare-layout">
+          <div class="compare-source">
+            <div class="source-panel">
+              <div class="source-head">
+                <span>resume.md — 左边只写内容</span>
+                <a href="https://github.com/denggaoshan/mdresume/blob/main/examples/resume.md" target="_blank" rel="noopener">查看原文件 ↗</a>
+              </div>
+              <div class="code-wrap source-code-wrap">
+                <button class="copy-btn" type="button" aria-label="复制 Markdown 源码">复制</button>
+                <pre class="source-pre"><code><span class="md-h1"># 张三</span>
+
+<span class="md-strong">**后端开发工程师 · 3 年经验**</span>
+
+上海 · 138-0000-0000 · zhangsan@example.com · <span class="md-link">[github.com/zhangsan](https://github.com/zhangsan)</span> · <span class="md-link">[zhangsan.dev](https://zhangsan.dev)</span>
+
+<span class="md-hr">---</span>
+
+<span class="md-h2">## 个人简介</span>
+
+3 年后端开发经验，主力 Go，负责百万日活订单系统与高并发营销服务；熟悉 MySQL、Redis、Kafka、Kubernetes，有从 0 到 1 搭建监控告警体系和推动服务容器化的经验。
+
+<span class="md-h2">## 专业技能</span>
+
+<span class="md-mark">-</span> <span class="md-strong">**语言**</span>：Go（主力）、Python、SQL、TypeScript（了解）
+<span class="md-mark">-</span> <span class="md-strong">**后端**</span>：Gin、gRPC、微服务、分布式事务（最终一致性）
+<span class="md-mark">-</span> <span class="md-strong">**存储**</span>：MySQL（索引优化、分库分表）、Redis、Kafka、Elasticsearch
+<span class="md-mark">-</span> <span class="md-strong">**运维**</span>：Docker、Kubernetes、Linux、Prometheus + Grafana、GitLab CI
+
+<span class="md-h2">## 工作经历</span>
+
+<span class="md-h3">### 某科技有限公司｜高级后端开发工程师｜<span class="md-date">2023.07 – 至今</span></span>
+
+负责订单与履约域核心服务，团队 6 人。
+
+<span class="md-mark">-</span> 重构订单查询服务：Redis 多级缓存 + 字段裁剪，P99 延迟从 820ms 降至 180ms，数据库 QPS 下降 45%。
+<span class="md-mark">-</span> 落地 Kafka 异步履约链路，解耦下单非核心步骤，峰值吞吐提升 2.3 倍，故障恢复从小时级缩短到分钟级。
+<span class="md-mark">-</span> 搭建核心接口 Prometheus 监控告警（可用性 / 延迟 / 错误率），线上问题定位时间从 40 分钟降至 10 分钟。
+<span class="md-mark">-</span> 推动容器化与 CI 流水线改造，发布耗时 25 分钟→6 分钟；负责代码评审与新人带教，线上事故同比降 50%。
+
+<span class="md-h3">### 某互联网公司｜后端开发工程师｜<span class="md-date">2021.07 – 2023.06</span></span>
+
+负责营销活动与用户增长相关服务。
+
+<span class="md-mark">-</span> 参与秒杀系统开发，Redis Lua 扣减库存 + 消息队列削峰，支撑单场活动 12 万 QPS，零超卖。
+<span class="md-mark">-</span> 独立完成优惠券发放与核销服务，设计幂等与对账机制，日均处理 300 万张券，资金差错率为 0。
+<span class="md-mark">-</span> 压测定位慢 SQL 与锁竞争，核心接口平均响应时间优化 38%；推进活动配置化，上线周期从 5 天缩短至 1 天。
+
+<span class="md-h2">## 项目经历</span>
+
+<span class="md-h3">### 开源项目：go-ratelimit 分布式限流组件｜作者｜<span class="md-date">2024.03 – 至今</span></span>
+
+<span class="md-mark">-</span> 基于 Redis 滑动窗口实现分布式限流库，提供 Gin 中间件与规则热更新；单机额外开销低于 0.3ms，公司 3 个核心服务在用，GitHub 300+ Star。
+
+<span class="md-h3">### 个人项目：技术笔记站｜独立开发｜<span class="md-date">2023</span></span>
+
+<span class="md-mark">-</span> 使用 Go + SQLite + 原生前端实现轻量博客，支持 Markdown 写作、全文检索与 RSS 输出；GitHub Actions 自动构建镜像并发布，月访问约 5,000 次。
+
+<span class="md-h2">## 教育经历</span>
+
+<span class="md-h3">### 某大学｜计算机科学与技术 · 本科｜<span class="md-date">2017.09 – 2021.06</span></span>
+
+<span class="md-mark">-</span> 主修：数据结构与算法、操作系统、计算机网络、数据库系统、分布式系统；CET-6，奖学金 2 次。</code></pre>
+              </div>
+              <p class="source-hint">上方代码块可滚动查看完整内容；右边 4 张图都由这份 <code>resume.md</code> 直接渲染导出。</p>
             </div>
-            <h3>渲染已有 Markdown 简历</h3>
-            <p>一条命令生成 A4 PDF。排版交给主题 CSS，你只维护一份 Markdown 源文件。</p>
+
+            <div class="mini-card source-usage">
+              <h4>怎么开始</h4>
+              <div class="code-wrap">
+                <button class="copy-btn" type="button" aria-label="复制代码">复制</button>
+                <pre><code>pip install mdresume-pdf            # 核心包，零额外运行时依赖
+mdresume init resume.md             # 可选：生成一份示例模板
+mdresume resume.md                  # 默认 default 风格 → resume.pdf
+mdresume resume.md --theme mono -o out/cv.pdf</code></pre>
+              </div>
+              <ul class="plain-list compact-list">
+                <li><code># 姓名</code> 到第一条 <code>---</code> 之间是头部（副标题 + 联系方式）</li>
+                <li><code>## 模块名</code> 是栏目标题；<code>### 公司｜职位｜时间</code> 的最后一段日期会自动右对齐</li>
+                <li>支持段落、列表、<code>**加粗**</code>、<code>[链接](https://...)</code>、行内代码；HTML 会被转义</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="compare-gallery">
+            <figure class="preview-card">
+              <a class="preview-link" href="assets/previews/default.pdf" target="_blank" rel="noopener" aria-label="打开 default 风格 PDF 预览">
+                <img src="assets/previews/default.jpg" width="760" height="1075" loading="lazy" alt="同一份 Markdown 简历使用 default 经典蓝主题渲染的效果">
+              </a>
+              <figcaption>
+                <span class="theme-swatch swatch-default" aria-hidden="true"></span>
+                <strong>default</strong><span>经典蓝</span>
+                <a href="assets/previews/default.pdf" target="_blank" rel="noopener">打开 PDF ↗</a>
+              </figcaption>
+            </figure>
+            <figure class="preview-card">
+              <a class="preview-link" href="assets/previews/mono.pdf" target="_blank" rel="noopener" aria-label="打开 mono 风格 PDF 预览">
+                <img src="assets/previews/mono.jpg" width="760" height="1075" loading="lazy" alt="同一份 Markdown 简历使用 mono 黑白朴素主题渲染的效果">
+              </a>
+              <figcaption>
+                <span class="theme-swatch swatch-mono" aria-hidden="true"></span>
+                <strong>mono</strong><span>黑白朴素</span>
+                <a href="assets/previews/mono.pdf" target="_blank" rel="noopener">打开 PDF ↗</a>
+              </figcaption>
+            </figure>
+            <figure class="preview-card">
+              <a class="preview-link" href="assets/previews/serif.pdf" target="_blank" rel="noopener" aria-label="打开 serif 风格 PDF 预览">
+                <img src="assets/previews/serif.jpg" width="760" height="1075" loading="lazy" alt="同一份 Markdown 简历使用 serif 学术衬线主题渲染的效果">
+              </a>
+              <figcaption>
+                <span class="theme-swatch swatch-serif" aria-hidden="true"></span>
+                <strong>serif</strong><span>学术衬线</span>
+                <a href="assets/previews/serif.pdf" target="_blank" rel="noopener">打开 PDF ↗</a>
+              </figcaption>
+            </figure>
+            <figure class="preview-card">
+              <a class="preview-link" href="assets/previews/compact.pdf" target="_blank" rel="noopener" aria-label="打开 compact 风格 PDF 预览">
+                <img src="assets/previews/compact.jpg" width="760" height="1075" loading="lazy" alt="同一份 Markdown 简历使用 compact 紧凑单页主题渲染的效果">
+              </a>
+              <figcaption>
+                <span class="theme-swatch swatch-compact" aria-hidden="true"></span>
+                <strong>compact</strong><span>紧凑单页</span>
+                <a href="assets/previews/compact.pdf" target="_blank" rel="noopener">打开 PDF ↗</a>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="feature-grid">
+          <div class="mini-card">
+            <h4>4 种内置风格 + 自定义 CSS</h4>
+            <p class="mini-text"><code>--theme default|mono|serif|compact</code> 一键切换配色、字体和间距；再用 <code>--css my.css</code> 覆盖主题色、字号和页边距。</p>
+          </div>
+          <div class="mini-card">
+            <h4>PDF 渲染后端</h4>
+            <p class="mini-text">默认调用本机 Chrome / Chromium / Edge 打印为 A4 PDF；没有浏览器时安装 <code>pip install "mdresume-pdf[weasy]"</code> 使用 WeasyPrint，或用 <code>--backend</code>、<code>--browser</code> 指定。</p>
+          </div>
+          <div class="mini-card">
+            <h4>也能当 Python 库用</h4>
+            <p class="mini-text"><code>generate("resume.md", "cv.pdf", theme="mono")</code> 一步生成 PDF；<code>render_html()</code> 输出完整 HTML，<code>export_pdf()</code> 把 HTML 转成 PDF。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADVANCED -->
+    <section id="advanced" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">02 / 进阶用法 · JD → 定制简历</p>
+          <h2>同一份项目库，针对不同 JD 长出不同的简历</h2>
+          <p class="section-lead">先把经历放进工程：可以直接<strong>导入已有简历 PDF</strong>，也可以<strong>手动录入项目</strong>。项目库只记录事实；每来一个 JD，mdresume 就挑选相关项目、调整顺序和措辞，生成那一份简历，并检查内容是否都有来源。</p>
+        </div>
+
+        <figure class="adv-figure">
+          <div class="adv-diagram" role="img" aria-label="进阶用法流程图：已有简历 PDF 导入或手动录入项目，汇总到工程里的 me.yaml 和 projects.yaml 项目库；针对不同 JD 分别生成不同的定制简历。">
+            <div class="adv-col">
+              <div class="adv-col-title">① 把经历放进工程</div>
+              <div class="adv-source-card">
+                <span class="adv-badge">导入</span>
+                <strong>已有简历 PDF</strong>
+                <code>mdresume import old.pdf</code>
+                <p>提取 PDF 文字，用模型整理成 <code>me.yaml</code> + <code>projects.yaml</code>；预览确认、自动备份。</p>
+              </div>
+              <div class="adv-or">或者</div>
+              <div class="adv-source-card">
+                <span class="adv-badge adv-badge-amber">手动录入</span>
+                <strong>写资料、加项目</strong>
+                <code>mdresume edit me</code>
+                <code>mdresume add</code>
+                <p>填基本信息与经历，再一张张添加项目卡：动作、结果、指标、技术、贡献级别。</p>
+              </div>
+            </div>
+
+            <div class="adv-arrow" aria-hidden="true">→</div>
+
+            <div class="adv-col">
+              <div class="adv-col-title">② 工程里的项目库（事实写一次）</div>
+              <div class="adv-engine">
+                <div class="adv-file"><code>me.yaml</code><span>基本信息 · 教育 · 经历 · 技能</span></div>
+                <div class="adv-file adv-file-main">
+                  <code>projects.yaml</code><span>项目库：每张卡片只记录事实</span>
+                  <div class="adv-cards">
+                    <span>自研调度器</span><span>SimQuota</span><span>SimAIOps</span><span>SimMonitor</span><span>模型推理</span><span>…</span>
+                  </div>
+                </div>
+                <div class="adv-hint">工程可以用 <code>mdresume pack</code> 整体打包带走，换电脑 <code>unpack</code> 即可继续。</div>
+              </div>
+            </div>
+
+            <div class="adv-arrow" aria-hidden="true">→</div>
+
+            <div class="adv-col adv-jds">
+              <div class="adv-col-title">③ 每个 JD 生成一份定制简历</div>
+
+              <div class="adv-jd-row">
+                <div class="adv-jd-label">
+                  <span class="adv-jd-tag">JD A</span>
+                  <strong>平台 / 调度方向</strong>
+                  <small>从同一项目库里选中「自研调度器、配额、算力池」</small>
+                </div>
+                <div class="adv-resume-card">
+                  <div class="mini-resume-head"><code>applications/…/resume.pdf</code><span class="chip ok">审计通过</span></div>
+                  <ul>
+                    <li class="hot">自研调度器：替代 K8s 默认调度，接管排队与资源隔离</li>
+                    <li>异构算力池统一调度，服务千卡级 GPU 池</li>
+                    <li>SimQuota：多层级配额与实时扣减一致性</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="adv-jd-row">
+                <div class="adv-jd-label">
+                  <span class="adv-jd-tag adv-jd-tag-b">JD B</span>
+                  <strong>AI Agent / 全栈方向</strong>
+                  <small>同一批项目，换选「SimAIOps、SimQuota、模型推理」</small>
+                </div>
+                <div class="adv-resume-card">
+                  <div class="mini-resume-head"><code>applications/…/resume.pdf</code><span class="chip ok">审计通过</span></div>
+                  <ul>
+                    <li class="hot">SimAIOps：飞书运维 Agent，平台知识库 + MCP 工具</li>
+                    <li>SimQuota：Spring Boot + React 全栈配额系统</li>
+                    <li>模型推理：Redis 推理缓存与 CPU / GPU 选型</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="adv-jd-footer">
+                <code>mdresume tailor jd-b.txt --pages 2</code>
+                <span>选材 → 改写 → PDF → 匹配 / 审计报告</span>
+              </div>
+            </div>
+          </div>
+          <figcaption class="diagram-caption">从左到右：资料进入工程 → 项目库存事实 → 每个 JD 生成各自的简历。项目库只有一份，简历只是某个岗位的快照；示例内容为虚构占位。</figcaption>
+        </figure>
+
+        <div class="output-grid adv-detail-grid">
+          <div class="output-card">
+            <h3>把经历录入工程</h3>
             <div class="code-wrap">
               <button class="copy-btn" type="button" aria-label="复制代码">复制</button>
-              <pre><code>pip install mdresume-pdf
-
-mdresume init my-resume.md
-mdresume my-resume.md
-mdresume my-resume.md --theme mono -o out/cv.pdf</code></pre>
-            </div>
-            <ul class="check-list">
-              <li><strong>4 种内置主题</strong>：<code>default</code> / <code>mono</code> / <code>serif</code> / <code>compact</code>，支持 <code>--css</code> 自定义</li>
-              <li><strong>PDF 后端</strong>：优先本机 Chrome / Chromium / Edge，可选 WeasyPrint</li>
-              <li><strong>Python API</strong>：<code>generate()</code>、<code>render_html()</code>、<code>export_pdf()</code></li>
-              <li><strong>兼容原用法</strong>：<code>mdresume 简历.md</code> 和 <code>mdresume init</code> 保持不变</li>
-            </ul>
-          </article>
-
-          <article class="path-card path-card-accent">
-            <div class="card-top">
-              <span class="tag">进阶用法</span>
-              <span class="tag tag-ghost">需要模型 API</span>
-            </div>
-            <h3>创建工程，按 JD 生成针对性简历</h3>
-            <p>一个人的简历信息就是一个工程。把经历拆成一张张项目卡，每次投递只输入 JD，让工具决定选什么、怎么写、哪些是缺口。</p>
-            <div class="code-wrap">
-              <button class="copy-btn" type="button" aria-label="复制代码">复制</button>
-              <pre><code>pip install "mdresume-pdf[tailor]"
-
-mdresume startworkspace my-resume
+              <pre><code>mdresume startworkspace my-resume   # 先创建工程
 cd my-resume
 
-mdresume connect                  # 配置模型接口
-mdresume import ~/old-resume.pdf  # 从已有 PDF 导入资料
-mdresume check
-mdresume tailor jd.txt --pages 2
+# 方式 A：从已有简历 PDF 导入（默认合并，先确认）
+mdresume import ~/old-resume.pdf
+mdresume import ~/old-resume.pdf --replace  # 覆盖并备份
+mdresume import ~/old-resume.pdf --yes      # 跳过确认
 
-mdresume pack                     # 整体打包，方便迁移</code></pre>
+# 方式 B：手动录入 / 补充
+mdresume edit me               # 基本信息、教育、经历、技能
+mdresume add                   # 交互添加项目卡
+mdresume add notes/project.md  # 从项目笔记整理草稿
+mdresume check                 # 校验 me.yaml 和 projects.yaml</code></pre>
             </div>
-            <ul class="check-list">
-              <li><strong>工程（workspace）</strong>：<code>mdresume.json</code> + <code>me.yaml</code> + <code>projects.yaml</code> + <code>applications/</code>，可打包、可读取</li>
-              <li><strong>项目（project）</strong>：<code>projects.yaml</code> 里的项目卡，不是维护多份简历</li>
-              <li><strong>匹配矩阵</strong>：JD 要求逐条对应项目，明确标出强/部分匹配和缺口</li>
-              <li><strong>两层审计</strong>：本地规则 + 模型语义核查，数字、技术、贡献级别有据可查</li>
-            </ul>
-          </article>
-        </div>
-
-        <div class="install-strip">
-          <div class="install-item">
-            <span class="install-label">核心渲染</span>
-            <code>pip install mdresume-pdf</code>
-          </div>
-          <div class="install-item">
-            <span class="install-label">JD 定制</span>
-            <code>pip install "mdresume-pdf[tailor]"</code>
-          </div>
-          <div class="install-item">
-            <span class="install-label">WeasyPrint 后端</span>
-            <code>pip install "mdresume-pdf[weasy]"</code>
-          </div>
-          <div class="install-item">
-            <span class="install-label">两个 extra 一起装</span>
-            <code>pip install "mdresume-pdf[weasy,tailor]"</code>
-          </div>
-        </div>
-        <p class="fine-print">PyPI 包名是 <code>mdresume-pdf</code>，安装后的命令是 <code>mdresume</code>，也可以用 <code>python -m mdresume</code>。核心渲染零运行时依赖；<code>tailor</code> extra 额外安装 PyYAML 与 pypdf。源码运行：<code>pip install -e ".[tailor]"</code> 或 <code>PYTHONPATH=src python3 -m mdresume ...</code>。</p>
-
-        <div class="convention-grid">
-          <div class="mini-card">
-            <h4>Markdown 写法约定</h4>
             <ul class="plain-list">
-              <li><code># 姓名</code> 之后、第一条 <code>---</code> 之前：居中头部（副标题 + 联系方式）</li>
-              <li><code>## 标题</code>：模块名，如「工作经历」</li>
-              <li><code>### 公司｜职位｜时间</code>：用全角 <code>｜</code> 分隔；最后一段是日期时自动右对齐</li>
-              <li>支持段落、有序/无序列表、<code>**加粗**</code>、<code>[文字](https://链接)</code>、行内代码；HTML 会被转义</li>
+              <li><strong>PDF 导入</strong>：优先用 <code>pdftotext</code>，否则用 <code>pypdf</code> 提取文本，再让模型整理成个人资料与项目卡；只支持文本型 PDF，扫描件不支持 OCR。</li>
+              <li><strong>默认合并</strong>：已有非空字段保留，重复的经历 / 项目 id 跳过；写入前把原文件备份为 <code>*.bak-日期-时间</code>。</li>
+              <li><strong>保守提取，仍需校对</strong>：贡献级别不明确时默认 <code>core</code>；PDF 里的时间、贡献级别、项目拆分可能误判，导入后用 <code>check</code> / <code>edit me</code> 校对。</li>
+              <li><strong>隐私提醒</strong>：<code>import</code> 会把 PDF 提取文本（含姓名、电话、邮箱等）发给模型；<code>match</code> / <code>tailor</code> / <code>audit</code> 则不会发送 <code>basics</code> 联系方式。</li>
             </ul>
           </div>
-          <div class="mini-card">
-            <h4>渲染命令常用选项</h4>
-            <div class="option-chips">
-              <span><code>-o, --output</code> 输出 PDF 路径或目录</span>
-              <span><code>--theme</code> 选内置风格</span>
-              <span><code>--css</code> 追加自定义 CSS</span>
-              <span><code>--html</code> 同时保留 HTML</span>
-              <span><code>--backend</code> auto / chrome / weasyprint</span>
-              <span><code>--browser</code> 指定浏览器路径</span>
+
+          <div class="output-card">
+            <h3>按 JD 生成并核对</h3>
+            <div class="code-wrap">
+              <button class="copy-btn" type="button" aria-label="复制代码">复制</button>
+              <pre><code>mdresume connect            # 首次配置模型接口
+mdresume match jd.txt       # 只看匹配与缺口
+mdresume tailor jd.txt --pages 2
+mdresume audit applications/某岗位-日期   # 重新审计</code></pre>
             </div>
+            <div class="option-chips">
+              <span><code>--pages 1|2</code> 篇幅预算</span>
+              <span><code>--review</code> 匹配后暂停确认</span>
+              <span><code>--no-pdf</code> 不渲染 PDF</span>
+              <span><code>--html</code> 保留 HTML</span>
+              <span><code>--theme</code> / <code>--css</code></span>
+            </div>
+            <ul class="plain-list">
+              <li><code>match</code> 只输出需求拆解、匹配矩阵、项目排序和缺口，不生成简历；缺口不会被写进简历。</li>
+              <li><code>tailor</code> 生成后默认放在 <code>applications/&lt;公司或岗位&gt;-&lt;日期&gt;/</code>，包含 <code>resume.md</code>、<code>resume.pdf</code>、<code>match.md</code>、<code>audit.md</code> 和中间 JSON。</li>
+              <li><code>audit</code> 先用本地规则核对数字、技术词、贡献级别和技能来源，再用模型逐条判断语义依据；有错误时命令返回 <code>1</code>，<code>--no-llm</code> 只跑本地校验。</li>
+            </ul>
+            <p class="fine-print">当前版本固定输出中文简历；<code>--pages</code> 是给模型的条数预算，PDF 超出目标会在审计中给出 <code>page_overflow</code> 警告，不会自动删减。</p>
           </div>
         </div>
       </div>
     </section>
 
     <!-- WORKSPACE -->
-    <section id="workspace" class="section section-alt">
+    <section id="workspace" class="section">
       <div class="container">
         <div class="section-head">
-          <p class="eyebrow">02 / 工程：一个人的简历信息</p>
+          <p class="eyebrow">03 / 工程：一个人的简历信息</p>
           <h2>先创建一个工程，再在工程里操作</h2>
           <p class="section-lead">这里有两个容易混淆的词：<strong>工程（workspace）</strong>是顶层目录，承载一个人的全部简历资料；<strong>项目（project）</strong>是工程里的一张项目卡。类似 Scrapy 的 project 目录，但顶层容器叫“工程”，创建命令是 <code>startworkspace</code>。</p>
         </div>
@@ -248,7 +457,7 @@ mdresume pack                     # 整体打包，方便迁移</code></pre>
             <ul class="check-list">
               <li><code>mdresume.json</code>：工程元数据与格式版本</li>
               <li><code>me.yaml</code>：基本信息、教育、工作经历、技能、荣誉</li>
-              <li><code>projects.yaml</code>：这张工程的项目库</li>
+              <li><code>projects.yaml</code>：这个工程的项目库</li>
               <li><code>applications/</code>：每次 <code>tailor</code> 的输出</li>
             </ul>
           </article>
@@ -277,11 +486,11 @@ mdresume pack                     # 整体打包，方便迁移</code></pre>
 ├── projects.yaml                # 项目库（项目卡）
 ├── .gitignore
 └── applications/
-    ├── 示例科技-平台工程师-20261216/
+    ├── JD-A平台调度-20261216/
     │   ├── resume.md / resume.pdf
     │   ├── match.md / audit.md
     │   └── ...
-    └── 另一家公司-后端工程师-20261218/
+    └── JD-B-Agent方向-20261218/
         └── ...</code></pre>
             <p class="fine-print"><code>mdresume.json</code> 只记录工程元数据，不包含 API Key。旧的只有 <code>me.yaml</code> / <code>projects.yaml</code> 的目录仍可识别，<code>pack</code> 时会在归档里自动补全元数据。</p>
           </div>
@@ -312,180 +521,6 @@ mdresume info ~/backup/my-resume.zip</code></pre>
         <div class="callout callout-small">
           <strong>打包与读取细节：</strong>归档是标准 zip，顶层是工程目录名，包含 <code>me.yaml</code>、<code>projects.yaml</code>、<code>applications/</code> 等；跳过 <code>.git</code>、<code>__pycache__</code>、符号链接和旧归档文件。<code>unpack</code> 会校验工程元数据并拒绝路径穿越、绝对路径、符号链接、多顶层目录和不合法元数据；目标目录已存在时不会覆盖。<code>pack</code> / <code>unpack</code> 不要求、也不携带模型 API Key。
         </div>
-
-        <h3 class="subhead" id="pdf-import">从已有的简历 PDF 开始</h3>
-        <div class="output-grid" style="margin-top:0">
-          <div class="output-card">
-            <div class="code-wrap" style="margin-top:0">
-              <button class="copy-btn" type="button" aria-label="复制代码">复制</button>
-              <pre><code>cd my-resume
-
-# 默认：提取并合并进当前工程（保存前预览 + 确认）
-mdresume import ~/old-resume.pdf
-
-# 跳过确认
-mdresume import ~/old-resume.pdf --yes
-
-# 用 PDF 提取结果覆盖 me.yaml / projects.yaml（先自动备份）
-mdresume import ~/old-resume.pdf --replace
-
-# 之后照常校验、查看、校对
-mdresume check
-mdresume list
-mdresume edit me</code></pre>
-            </div>
-          </div>
-          <div class="output-card output-notes">
-            <h3>PDF 导入怎么工作</h3>
-            <ul class="plain-list">
-              <li><strong>先提取文本</strong>：优先 <code>pdftotext -layout</code>，否则用 <code>pypdf</code>；只支持文本型 PDF，扫描件/纯图片不支持 OCR。</li>
-              <li><strong>模型整理</strong>：把整份简历文本发给模型，整理成 <code>me.yaml</code> + <code>projects.yaml</code> 结构并在本地校验。</li>
-              <li><strong>默认合并</strong>：已有非空字段保留，按 id 去重追加经历/项目/教育/技能/荣誉，不重复添加。</li>
-              <li><strong>自动备份</strong>：写入前把原 <code>me.yaml</code>、<code>projects.yaml</code> 复制为 <code>*.bak-日期-时间</code>，再写入。</li>
-              <li><strong>保守提取，仍需校对</strong>：不补原文没有的数字/技术/链接；贡献级别只在原文明确时推断，否则默认 <code>core</code>。导入后请用 <code>check</code> / <code>edit</code> 校对贡献级别、时间和项目拆分。</li>
-              <li><strong>隐私提醒</strong>：<code>import</code> 会把 PDF 提取文本（含姓名、电话、邮箱等）发给模型；介意时请使用本地模型或先脱敏。</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAILOR -->
-    <section id="tailor" class="section">
-      <div class="container">
-        <div class="section-head">
-          <p class="eyebrow">03 / 按 JD 定制</p>
-          <h2>在工程里维护项目库，而不是维护十份简历</h2>
-          <p class="section-lead">每条工作经历下的项目都拆成独立卡片，放进当前工程的 <code>projects.yaml</code>。简历只是针对某个 JD，从项目库里临时挑出来、重新排序和表述的一次快照。</p>
-        </div>
-
-        <div class="flow-diagram" role="img" aria-label="流程：事实库与 JD 输入，经 JD 分析、项目匹配、选材改写生成 resume.md，再渲染 PDF 并审计">
-          <div class="flow-inputs">
-            <div class="flow-node"><span class="flow-kicker">事实</span><strong>me.yaml</strong><small>基本信息 · 经历 · 技能</small></div>
-            <div class="flow-node"><span class="flow-kicker">事实</span><strong>projects.yaml</strong><small>背景 · 动作 · 结果 · 指标</small></div>
-            <div class="flow-node flow-jd"><span class="flow-kicker">输入</span><strong>jd.txt</strong><small>目标岗位描述</small></div>
-          </div>
-          <div class="flow-arrow" aria-hidden="true">→</div>
-          <div class="flow-node flow-main"><span class="flow-kicker">模型 + 代码</span><strong>JD 分析 → 项目匹配 → 选材改写</strong><small>每一步都落盘为 JSON，可检查</small></div>
-          <div class="flow-arrow" aria-hidden="true">→</div>
-          <div class="flow-outputs">
-            <div class="flow-node flow-result"><span class="flow-kicker">产物</span><strong>resume.md</strong><small>交给原有渲染管线</small></div>
-            <div class="flow-node flow-result"><span class="flow-kicker">产物</span><strong>resume.pdf</strong><small>4 种主题任选</small></div>
-            <div class="flow-node flow-result flow-audit"><span class="flow-kicker">产物</span><strong>audit.md</strong><small>事实来源映射 + 问题清单</small></div>
-          </div>
-        </div>
-
-        <ol class="steps">
-          <li class="step">
-            <span class="step-num">01</span>
-            <div class="step-body">
-              <h3>在工程里配置模型接口</h3>
-              <p>先进入自己的工程目录。只支持通用的 OpenAI 兼容 <code>/chat/completions</code>，不绑定厂商；首次运行会测试连通性。</p>
-              <div class="code-wrap">
-                <button class="copy-btn" type="button" aria-label="复制代码">复制</button>
-                <pre><code>mdresume connect
-mdresume connect --check     # 只检查当前配置并发送最小请求
-mdresume connect --reset     # 删除已保存配置</code></pre>
-              </div>
-            </div>
-          </li>
-          <li class="step">
-            <span class="step-num">02</span>
-            <div class="step-body">
-              <h3>录入事实：PDF 导入，或 me.yaml + projects.yaml</h3>
-              <p>可以从已有简历 PDF 导入到当前工程，也可以手动维护。<code>mdresume edit me</code> 会打开 <code>me.yaml</code>；项目用 <code>mdresume add</code> 逐个添加，或把项目笔记交给模型整理成草稿，确认后才写入。</p>
-              <div class="code-wrap">
-                <button class="copy-btn" type="button" aria-label="复制代码">复制</button>
-                <pre><code>mdresume import old-resume.pdf    # 从已有简历 PDF 提取并录入当前工程
-mdresume edit me                 # 基本信息、教育、经历、技能、荣誉
-mdresume add                     # 交互填写项目卡，可顺便新建经历
-mdresume add notes/nio-scheduler.md   # 从项目笔记整理草稿
-mdresume add --file card.yaml --yes   # 不调用模型，导入项目卡 YAML
-mdresume list
-mdresume check</code></pre>
-              </div>
-            </div>
-          </li>
-          <li class="step">
-            <span class="step-num">03</span>
-            <div class="step-body">
-              <h3>先看匹配，不急着生成</h3>
-              <p><code>match</code> 只拆解 JD 并逐条匹配项目，输出需求表、强/部分/缺口、项目相关度和缺口建议；不会生成简历，也不会改动文件。</p>
-              <div class="code-wrap">
-                <button class="copy-btn" type="button" aria-label="复制代码">复制</button>
-                <pre><code>mdresume match jd.txt
-mdresume match jd.txt -o report.md</code></pre>
-              </div>
-              <p class="note">缺口只进入报告，不会被写成简历内容。</p>
-            </div>
-          </li>
-          <li class="step">
-            <span class="step-num">04</span>
-            <div class="step-body">
-              <h3>生成针对性简历</h3>
-              <p>按 JD 选项目、选角度、受约束改写，输出 Markdown 后直接调用原渲染管线生成 PDF。</p>
-              <div class="code-wrap">
-                <button class="copy-btn" type="button" aria-label="复制代码">复制</button>
-                <pre><code>mdresume tailor jd.txt --pages 2
-mdresume tailor jd.txt --review              # 先确认匹配结果再生成
-mdresume tailor jd.txt --pages 1 --theme compact
-mdresume tailor jd.txt --no-pdf              # 只要 Markdown 和报告
-mdresume tailor jd.txt --out out/某岗位</code></pre>
-              </div>
-              <div class="option-chips">
-                <span><code>--pages 1|2</code> 篇幅预算</span>
-                <span><code>--review</code> 匹配后暂停确认</span>
-                <span><code>--no-pdf</code> 不渲染 PDF</span>
-                <span><code>--html</code> 保留 resume.html</span>
-                <span><code>--theme</code> 主题</span>
-                <span><code>--css</code> 自定义样式</span>
-                <span><code>--backend</code> / <code>--browser</code></span>
-              </div>
-            </div>
-          </li>
-          <li class="step">
-            <span class="step-num">05</span>
-            <div class="step-body">
-              <h3>读审计报告，再决定是否投递</h3>
-              <p>生成结束后会自动审计；也可以随时对输出目录重新审计。有错误时命令返回 <code>1</code>。</p>
-              <div class="code-wrap">
-                <button class="copy-btn" type="button" aria-label="复制代码">复制</button>
-                <pre><code>mdresume audit applications/示例科技-平台工程师-20261216
-mdresume audit applications/示例科技-平台工程师-20261216 --no-llm</code></pre>
-              </div>
-            </div>
-          </li>
-        </ol>
-
-        <div class="output-grid">
-          <div class="output-card">
-            <h3>默认输出目录</h3>
-            <pre class="tree"><code>applications/&lt;公司或岗位&gt;-&lt;日期&gt;/
-├── resume.md              # 可直接交给 mdresume 渲染
-├── resume.pdf             # --no-pdf 时不生成
-├── resume.html            # 仅加 --html 时生成
-├── match.md               # 匹配矩阵、排序、缺口
-├── audit.md               # 给本人看的审计报告
-├── audit.json             # 机器可读审计结果
-├── jd.txt                 # 原始 JD
-├── jd_analysis.json       # JD 拆解结果
-├── match.json             # 匹配结果
-├── draft.json             # 选材改写草稿（审计依据）
-├── profile.snapshot.json  # 生成时的 me / projects 快照
-└── state.json             # 页数、主题等元数据</code></pre>
-            <p class="fine-print">同一天对同一岗位重复执行时，会自动追加 <code>-2</code>、<code>-3</code> 避免覆盖；用 <code>--out</code> 可以自己指定目录。</p>
-          </div>
-          <div class="output-card output-notes">
-            <h3>当前边界</h3>
-            <ul class="plain-list">
-              <li><strong>输出语言</strong>：目前固定中文，英文 / 双语简历尚未实现。</li>
-              <li><strong>PDF 导入</strong>：只支持文本型 PDF，扫描件不支持 OCR；模型可能误判贡献级别、时间或项目拆分，导入后需要本人校对。</li>
-              <li><strong>页数</strong>：<code>--pages</code> 是给模型的条数预算，不是硬限制。PDF 超出目标只会在审计中给出 <code>page_overflow</code> 警告，需要自己删减要点或换 <code>--theme compact</code>。</li>
-              <li><strong>只从项目库选材</strong>：项目库本身是否真实、完整由维护者负责；工具不会替你补不存在的经历。</li>
-              <li><strong><code>audit</code> 的依据</strong>：审计的是生成时的 <code>draft.json</code> 与 <code>profile.snapshot.json</code>，不会重新解析手改后的 <code>resume.md</code>。</li>
-            </ul>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -504,7 +539,7 @@ mdresume audit applications/示例科技-平台工程师-20261216 --no-llm</code
               <tr><th>命令</th><th>作用</th><th>常用参数 / 说明</th></tr>
             </thead>
             <tbody>
-              <tr class="group-row"><td colspan="3">渲染核心</td></tr>
+              <tr class="group-row"><td colspan="3">渲染核心（零额外运行时依赖）</td></tr>
               <tr>
                 <td><code>mdresume &lt;file.md&gt;</code></td>
                 <td>把 Markdown 渲染成 A4 PDF</td>
@@ -536,7 +571,7 @@ mdresume audit applications/示例科技-平台工程师-20261216 --no-llm</code
                 <td>查看当前工程，或读取工程目录 / 归档 .zip 摘要</td>
                 <td>不传路径看当前工程；传归档只读取信息不解压；不显示 API Key</td>
               </tr>
-              <tr class="group-row"><td colspan="3">定制简历（安装 <code>tailor</code> extra 后可用；除 <code>connect</code> 外通常需在工程内执行）</td></tr>
+              <tr class="group-row"><td colspan="3">定制简历（需 <code>tailor</code> extra；除 <code>connect</code> 外通常需在工程内执行）</td></tr>
               <tr>
                 <td><code>mdresume connect</code></td>
                 <td>配置并测试 OpenAI 兼容的模型接口</td>
@@ -745,8 +780,8 @@ mdresume audit applications/示例科技-平台工程师-20261216 --no-llm</code
       <div class="container">
         <div class="section-head">
           <p class="eyebrow">07 / 模型与隐私</p>
-          <h2>任意 OpenAI 兼容接口，数据边界清楚</h2>
-          <p class="section-lead"><code>connect</code> 只依赖通用的 <code>/chat/completions</code> 接口，不绑定任何厂商，也不依赖厂商特有的 JSON Schema 或 function calling。模型调用使用 Python 标准库。</p>
+          <h2>进阶用法使用任意 OpenAI 兼容接口</h2>
+          <p class="section-lead">基础用法（Markdown → PDF）完全不需要模型；进阶用法里的 <code>import</code> / <code>match</code> / <code>tailor</code> / <code>audit</code> 才需要模型。只依赖通用的 <code>/chat/completions</code> 接口，不绑定任何厂商，也不依赖厂商特有的 JSON Schema 或 function calling。</p>
         </div>
 
         <div class="config-grid">
@@ -764,9 +799,10 @@ mdresume connect --base-url https://api.deepseek.com/v1 --model deepseek-chat
 mdresume connect --fast-model deepseek-chat</code></pre>
             </div>
             <ul class="plain-list">
-              <li>配置文件：<code>~/.config/mdresume/config.json</code>，权限 <code>600</code>；可用 <code>MDRESUME_CONFIG_DIR</code> 改目录</li>
+              <li>配置文件：<code>~/.config/mdresume/config.json</code>，权限 <code>600</code>；可用 <code>MDRESUME_CONFIG_DIR</code> 改目录；不保存在工程里</li>
               <li>交互输入 API Key 时不回显；本地模型可留空；<code>--check</code> 发送最小请求测试连通性</li>
               <li>本地模型例子：<code>--base-url http://localhost:11434/v1</code></li>
+              <li>网络临时错误（分块响应中断、连接重置、超时、HTTP 408/429/5xx、响应体不是 JSON）最多尝试 3 次；仍失败会给出可读错误而不是 Python 堆栈</li>
             </ul>
           </div>
 
@@ -810,6 +846,10 @@ mdresume connect --fast-model deepseek-chat</code></pre>
         </div>
 
         <div class="faq-list">
+          <details open>
+            <summary>只想把 Markdown 渲染成 PDF，需要配置模型或 API Key 吗？</summary>
+            <p>不需要。基础用法只安装核心包 <code>pip install mdresume-pdf</code>，运行 <code>mdresume resume.md</code> 即可，核心渲染零运行时依赖、不调用任何模型。只有 <code>startworkspace</code> 之后的工程 / PDF 导入 / JD 定制功能才需要安装 <code>tailor</code> extra 并运行 <code>mdresume connect</code>。</p>
+          </details>
           <details>
             <summary>工程和项目有什么区别？</summary>
             <p><strong>工程（workspace）</strong>是顶层目录，承载一个人的全部简历资料，用 <code>mdresume startworkspace</code> 创建、用 <code>pack</code> / <code>unpack</code> 整体迁移；<strong>项目（project）</strong>是工程里 <code>projects.yaml</code> 的一张项目卡，例如“自研调度器”。<code>mdresume add</code> 添加的是项目卡；每次 <code>tailor</code> 只生成一份针对 JD 的简历快照。</p>
@@ -831,12 +871,12 @@ mdresume connect --fast-model deepseek-chat</code></pre>
             <p>先看命令行的错误 / 警告列表，再打开输出目录里的 <code>audit.md</code>（机器可读版本是 <code>audit.json</code>）。常见原因有：生成了来源里没有的数字或技术词、把参与写成负责、技能条目不在清单里，或者语义核查判定 <code>unsupported</code>。有错误时返回 1，只有警告时返回 0。</p>
           </details>
           <details>
-            <summary>可以直接修改生成的 <code>resume.md</code> 吗？</summary>
-            <p>可以，<code>resume.md</code> 是普通 mdresume Markdown，改完直接运行 <code>mdresume applications/.../resume.md</code> 重新出 PDF 即可。注意 <code>mdresume audit</code> 审计的是生成时的 <code>draft.json</code> 快照，不会识别你手改的内容，所以手改后需要自己核对。</p>
-          </details>
-          <details>
             <summary>已有的简历 PDF 怎么导入？扫描件可以吗？</summary>
             <p>进入工程目录后运行 <code>mdresume import 旧简历.pdf</code>：先用 <code>pdftotext</code> / <code>pypdf</code> 提取文本，再由模型整理成 <code>me.yaml</code> 和 <code>projects.yaml</code>，预览确认并自动备份后写入。默认合并进当前工程（已有非空字段保留，重复 id 跳过），<code>--replace</code> 才会覆盖。<strong>只支持文本型 PDF</strong>；扫描件或纯图片 PDF 没有可提取文字，不支持 OCR，会明确报错。导入后请用 <code>mdresume check</code> / <code>edit</code> 校对贡献级别、时间和项目拆分。旧的 Markdown 简历可以先渲染成 PDF 再导入，或手动整理。</p>
+          </details>
+          <details>
+            <summary>可以直接修改生成的 <code>resume.md</code> 吗？</summary>
+            <p>可以，<code>resume.md</code> 是普通 mdresume Markdown，改完直接运行 <code>mdresume applications/.../resume.md</code> 重新出 PDF 即可。注意 <code>mdresume audit</code> 审计的是生成时的 <code>draft.json</code> 快照，不会识别你手改的内容，所以手改后需要自己核对。</p>
           </details>
           <details>
             <summary><code>--pages 1</code> 为什么生成的 PDF 还是两页？</summary>
@@ -844,7 +884,7 @@ mdresume connect --fast-model deepseek-chat</code></pre>
           </details>
           <details>
             <summary>可以生成英文或双语简历吗？</summary>
-            <p>当前版本固定生成中文内容，尚未实现英文 / 双语简历、求职信或面试准备。数据结构和模板为后续扩展预留了空间。</p>
+            <p>当前版本固定生成中文内容，尚未实现英文 / 双语简历、求职信或面试准备。</p>
           </details>
           <details>
             <summary>需要向量数据库或先做 RAG 吗？</summary>
@@ -863,7 +903,7 @@ mdresume connect --fast-model deepseek-chat</code></pre>
         </span>
         <div>
           <strong>mdresume</strong>
-          <p>把 Markdown 简历一键渲染成 A4 PDF 的命令行工具与 Python 库。</p>
+          <p>把 Markdown 简历一键渲染成 A4 PDF；也可以维护项目库，按 JD 生成针对性简历。</p>
         </div>
       </div>
       <div class="footer-links">
